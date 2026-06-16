@@ -10,8 +10,7 @@ public class Transaction {
     private BigDecimal sum;
     private UUID sourceAccountId;
     private UUID targetAccountId;
-    private UUID transcactionUuid;
-    private Long id;
+    private UUID transactionUuid;
     private BigDecimal balanceAfterTransaction;
     private static Long number = 0L;
 
@@ -22,10 +21,8 @@ public class Transaction {
         this.sum = sum;
         this.sourceAccountId = sourceAccountId;
         this.targetAccountId = targetAccountId;
-        this.transcactionUuid = transcactionUuid;
+        this.transactionUuid = transcactionUuid;
         this.balanceAfterTransaction = balanceAfterTransaction;
-        this.id = ++number;
-
     }
 
     public LocalDateTime getTransactionTime() {
@@ -48,12 +45,8 @@ public class Transaction {
         return this.targetAccountId;
     }
 
-    public UUID getTranscactionUuid() {
-        return this.transcactionUuid;
-    }
-
-    public Long getId() {
-        return id;
+    public UUID getTransactionUuid() {
+        return this.transactionUuid;
     }
 
     public BigDecimal getBalanceAfterTransaction() {

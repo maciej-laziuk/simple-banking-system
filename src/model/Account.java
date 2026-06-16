@@ -11,47 +11,110 @@ public abstract class Account {
     private Customer customer;
     private Status status;
     private BigDecimal depositLimit;
+    private BigDecimal withdrawLimit;
     private List<Transaction> transactionHistory;
     private LocalDateTime createdAt;
 
 
-    public Account(Customer customer, BigDecimal depositLimit) {
+    public Account(Customer customer, BigDecimal depositLimit, BigDecimal withdrawLimit) {
+        if (depositLimit == null || withdrawLimit == null) {
+            throw new IllegalArgumentException("Błąd: Limit nie mogą byc nullem.");
+        }
         this.uuid = UUID.randomUUID();
         Random random = new Random();
         StringBuilder number = new StringBuilder();
         number.append("PL");
-        for (int i = 0; i <26; i++){
+        for (int i = 0; i < 26; i++) {
             number.append(random.nextInt(10));
         }
         this.iban = number.toString();
-                // this.iban nie wiem do konca jka to zrobic
+        // this.iban nie wiem do konca jka to zrobic
         this.balance = new BigDecimal(0);
         this.customer = customer;
         this.status = Status.ACTIVE;
         this.depositLimit = depositLimit;
+        this.withdrawLimit = withdrawLimit;
         this.transactionHistory = new ArrayList<>();
         this.createdAt = LocalDateTime.now();
     }
 
     public Account(Customer customer) {
-        this(customer, new BigDecimal(1000));
+        this(customer, new BigDecimal(1000), new BigDecimal(1000));
     }
 
+    public UUID getUuid() {
+        return uuid;
+    }
 
+    public String getIban() {
+        return iban;
+    }
 
+    public BigDecimal getBalance() {
+        return balance;
+    }
+
+    public Customer getCustomer() {
+        return customer;
+    }
+
+    public Status getStatus() {
+        return status;
+    }
+
+    public BigDecimal getDepositLimit() {
+        return depositLimit;
+    }
+
+    public BigDecimal getWithdrawLimit() {
+        return this.withdrawLimit;
+    }
+
+    public List<Transaction> getTransactionHistory() {
+        return transactionHistory;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setDepositLimit(BigDecimal depositLimit) {
+        this.depositLimit = depositLimit;
+    }
+
+    public void setWithdrawLimit(BigDecimal withdrawLimit) {
+        this.withdrawLimit = withdrawLimit;
+    }
+
+    /// TODO: porównać kolejnosc ifów - bedzie to mozna zrobic dopiero gdy bedzie gotowy checkingAccount
     public BigDecimal withdraw(BigDecimal amount) {
+        if (this.status != Status.ACTIVE) {
+            throw new AccountStatusException("Błąd: konto nie jest aktywne.");
+        }
         if (amount.compareTo(this.balance) > 0) {
-            throw new InsufficientFundsException("Błąd: wypłata nie może być większa niż stan konta");
+            throw new InsufficientFundsException("Błąd: wypłata nie może być większa niż stan konta.");
+        }
+        if (amount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new InvalidAmountException("Błąd: kwota musi być większa niż 0.");
+        }
+        if (amount.compareTo(withdrawLimit) > 0) {
+            throw new WithdrawLimitException("Błąd: Limit przekroczony.");
         }
         this.balance = this.balance.subtract(amount);
         return this.balance;
     }
 
-    public double deposit() {
-        return 0;
-    }
-
-    public double transfer() {
-        return 0;
+    public BigDecimal deposit(BigDecimal amount) {
+        if (this.status != Status.ACTIVE) {
+            throw new AccountStatusException("Błąd: konto nie jest aktywne.");
+        }
+        if (amount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new InvalidAmountException("Błąd: kwota musi być większa niż 0.");
+        }
+        if (amount.compareTo(depositLimit) > 0) {
+            throw new DepositLimitException("Błąd: Limit przekroczony.");
+        }
+        this.balance = this.balance.add(amount);
+        return this.balance;
     }
 }
