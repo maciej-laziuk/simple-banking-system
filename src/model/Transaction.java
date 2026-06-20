@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 public class Transaction {
+
     private LocalDateTime transactionTime;
     private TransactionType transactionType;
     private BigDecimal sum;
@@ -12,16 +13,14 @@ public class Transaction {
     private UUID targetAccountId;
     private UUID transactionUuid;
     private BigDecimal balanceAfterTransaction;
-    private static Long number = 0L;
 
-
-    public Transaction(LocalDateTime transactionTime, TransactionType transactionType, BigDecimal sum, UUID sourceAccountId, UUID targetAccountId, UUID transcactionUuid, BigDecimal balanceAfterTransaction) {
-        this.transactionTime = transactionTime;
+    public Transaction(TransactionType transactionType, BigDecimal sum, UUID sourceAccountId, UUID targetAccountId, BigDecimal balanceAfterTransaction) {
+        this.transactionTime = LocalDateTime.now();
         this.transactionType = transactionType;
         this.sum = sum;
         this.sourceAccountId = sourceAccountId;
         this.targetAccountId = targetAccountId;
-        this.transactionUuid = transcactionUuid;
+        this.transactionUuid = UUID.randomUUID();
         this.balanceAfterTransaction = balanceAfterTransaction;
     }
 

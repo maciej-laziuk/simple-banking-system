@@ -1,4 +1,4 @@
-package model;
+package model.exceptions;
 
 public class AccountStatusException extends BankingException{
     public AccountStatusException(String message){

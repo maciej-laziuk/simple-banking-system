@@ -1,5 +1,7 @@
 package model;
 
+import model.exceptions.*;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -14,7 +16,6 @@ public abstract class Account {
     private BigDecimal withdrawLimit;
     private List<Transaction> transactionHistory;
     private LocalDateTime createdAt;
-
 
     public Account(Customer customer, BigDecimal depositLimit, BigDecimal withdrawLimit) {
         if (depositLimit == null || withdrawLimit == null) {
@@ -34,7 +35,7 @@ public abstract class Account {
         this.status = Status.ACTIVE;
         this.depositLimit = depositLimit;
         this.withdrawLimit = withdrawLimit;
-        this.transactionHistory = new ArrayList<>();
+        this.transactionHistory = new ArrayList<Transaction>();
         this.createdAt = LocalDateTime.now();
     }
 
@@ -86,6 +87,10 @@ public abstract class Account {
         this.withdrawLimit = withdrawLimit;
     }
 
+    public void setBalance(BigDecimal balance) {
+        this.balance = balance;
+    }
+
     /// TODO: porównać kolejnosc ifów - bedzie to mozna zrobic dopiero gdy bedzie gotowy checkingAccount
     public BigDecimal withdraw(BigDecimal amount) {
         if (this.status != Status.ACTIVE) {
@@ -101,6 +106,8 @@ public abstract class Account {
             throw new WithdrawLimitException("Błąd: Limit przekroczony.");
         }
         this.balance = this.balance.subtract(amount);
+        transactionHistory.add(new Transaction(TransactionType.WITHDRAWAL, amount, this.uuid, null, this.balance));
+
         return this.balance;
     }
 
@@ -115,6 +122,8 @@ public abstract class Account {
             throw new DepositLimitException("Błąd: Limit przekroczony.");
         }
         this.balance = this.balance.add(amount);
+
+        transactionHistory.add(new Transaction(TransactionType.DEPOSIT, amount, this.uuid, null, this.balance));
         return this.balance;
     }
 }

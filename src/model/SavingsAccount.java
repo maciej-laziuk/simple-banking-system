@@ -1,0 +1,22 @@
+package model;
+
+import java.math.BigDecimal;
+
+public class SavingsAccount extends Account {
+    private BigDecimal interestRate;
+
+    public SavingsAccount(Customer customer, BigDecimal depositLimit, BigDecimal withdrawLimit, BigDecimal interestRate) {
+        super(customer, depositLimit, withdrawLimit);
+        this.interestRate = interestRate;
+    }
+
+    public SavingsAccount(Customer customer, BigDecimal interestRate) {
+        super(customer);
+        this.interestRate = interestRate;
+    }
+
+    public BigDecimal applyInterest() {
+        this.setBalance(this.interestRate.multiply(this.getBalance()).divide(BigDecimal.valueOf(12)));
+        return this.getBalance();
+    }
+}
