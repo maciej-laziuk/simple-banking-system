@@ -2,9 +2,25 @@ package model;
 
 import java.math.BigDecimal;
 
-public class CreditAccount extends Account{
+public class CreditAccount extends Account {
     private BigDecimal creditLimit;
     private BigDecimal interestRate;
 
-    public BigDecimal applyInterst
+    public CreditAccount(Customer customer, BigDecimal depositLimit, BigDecimal withdrawLimit, BigDecimal creditLimit, BigDecimal interestRate) {
+        super(customer, depositLimit, withdrawLimit);
+        this.creditLimit = creditLimit;
+        this.interestRate = interestRate;
+        this.setBalance(this.creditLimit);
+    }
+
+    public CreditAccount(Customer customer) {
+        super(customer);
+        this.creditLimit = new BigDecimal(20000);
+        this.interestRate = new BigDecimal("0.02");
+    }
+
+    public BigDecimal applyInterest() {
+        this.setBalance(getBalance().subtract(this.creditLimit.subtract(this.getBalance()).multiply(this.interestRate).divide(BigDecimal.valueOf(12))));
+        return this.getBalance();
+    }
 }

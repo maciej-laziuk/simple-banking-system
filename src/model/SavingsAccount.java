@@ -16,7 +16,7 @@ public class SavingsAccount extends Account {
     }
 
     public BigDecimal applyInterest() {
-        this.setBalance(this.interestRate.multiply(this.getBalance()).divide(BigDecimal.valueOf(12)));
+        this.setBalance(this.getBalance().add(this.interestRate.multiply(this.getBalance()).divide(BigDecimal.valueOf(12))));
         return this.getBalance();
     }
 }

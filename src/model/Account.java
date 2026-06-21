@@ -80,10 +80,22 @@ public abstract class Account {
     }
 
     public void setDepositLimit(BigDecimal depositLimit) {
+        if (depositLimit == null){
+            throw new InvalidAmountException("Error: Deposit limit cannot be null");
+        }
+        if (depositLimit.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new InvalidAmountException("Error: Deposit limit must be higher than 0");
+        }
         this.depositLimit = depositLimit;
     }
 
     public void setWithdrawLimit(BigDecimal withdrawLimit) {
+        if(withdrawLimit == null){
+            throw new InvalidAmountException("Error: Withdraw limit cannot be null");
+        }
+        if (withdrawLimit.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new InvalidAmountException("Error: Withdaw limit must be higher than 0");
+        }
         this.withdrawLimit = withdrawLimit;
     }
 
@@ -125,5 +137,17 @@ public abstract class Account {
 
         transactionHistory.add(new Transaction(TransactionType.DEPOSIT, amount, this.uuid, null, this.balance));
         return this.balance;
+    }
+
+    public void freezeAccount() {
+        this.status = Status.FROZEN;
+    }
+
+    public void activateAccount() {
+        this.status = Status.ACTIVE;
+    }
+
+    public void closeAccount() {
+        this.status = Status.CLOSED;
     }
 }

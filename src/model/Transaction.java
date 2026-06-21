@@ -5,7 +5,6 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 public class Transaction {
-
     private LocalDateTime transactionTime;
     private TransactionType transactionType;
     private BigDecimal sum;

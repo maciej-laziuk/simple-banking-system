@@ -8,7 +8,6 @@ import model.exceptions.WithdrawLimitException;
 import java.math.BigDecimal;
 
 public class CheckingAccount extends Account {
-
     private BigDecimal overdraftLimit;
 
     public CheckingAccount(Customer customer, BigDecimal depositLimit, BigDecimal withdrawLimit, BigDecimal overdraftLimit) {
