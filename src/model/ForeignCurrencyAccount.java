@@ -3,19 +3,25 @@ package model;
 import java.math.BigDecimal;
 
 public class ForeignCurrencyAccount extends Account {
-    private Currency currency;
 
     public ForeignCurrencyAccount(Customer customer, BigDecimal depositLimit, BigDecimal withdrawLimit, Currency currency) {
-        super(customer, depositLimit, withdrawLimit);
-        this.currency = currency;
+        super(customer, depositLimit, withdrawLimit, currency);
+        if (currency.equals(Currency.PLN)){
+            throw new IllegalArgumentException("Error: This is a foreign currency account - the currency must be different than PLN.");
+        }
     }
 
     public ForeignCurrencyAccount(Customer customer, Currency currency) {
-        super(customer);
-        this.currency = currency;
+        this(customer, new BigDecimal(1000), new BigDecimal(1000), currency);
     }
+//    public ForeignCurrencyAccount(Customer customer, Currency currency) {
+//        super(customer, currency);
+//        if (currency.equals(Currency.PLN)){
+//            throw new IllegalArgumentException("Error: This is a foreign currency account - the currency must be different than PLN.");
+//        }
+//    }
 
     public BigDecimal getBalanceInPLN() {
-        return this.getBalance().multiply(ExchangeRates.getBuyRate(this.currency));
+        return this.getBalance().multiply(ExchangeRates.getBuyRate(this.getCurrency()));
     }
 }

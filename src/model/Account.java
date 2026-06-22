@@ -16,6 +16,7 @@ public abstract class Account {
     private BigDecimal withdrawLimit;
     private List<Transaction> transactionHistory;
     private LocalDateTime createdAt;
+    private Currency currency;
 
     public Account(Customer customer, BigDecimal depositLimit, BigDecimal withdrawLimit) {
         if (depositLimit == null || withdrawLimit == null) {
@@ -37,10 +38,16 @@ public abstract class Account {
         this.withdrawLimit = withdrawLimit;
         this.transactionHistory = new ArrayList<Transaction>();
         this.createdAt = LocalDateTime.now();
+        this.currency = Currency.PLN;
     }
 
     public Account(Customer customer) {
         this(customer, new BigDecimal(1000), new BigDecimal(1000));
+    }
+
+    protected Account(Customer customer, BigDecimal depositLimit, BigDecimal withdrawLimit, Currency currency) {
+        this(customer, depositLimit, withdrawLimit);  // cała inicjalizacja + ustawia PLN
+        this.currency = currency;                      // nadpisuje na właściwą walutę
     }
 
     public UUID getUuid() {
@@ -79,8 +86,12 @@ public abstract class Account {
         return createdAt;
     }
 
+    public Currency getCurrency(){
+        return this.currency;
+    }
+
     public void setDepositLimit(BigDecimal depositLimit) {
-        if (depositLimit == null){
+        if (depositLimit == null) {
             throw new InvalidAmountException("Error: Deposit limit cannot be null");
         }
         if (depositLimit.compareTo(BigDecimal.ZERO) <= 0) {
@@ -90,7 +101,7 @@ public abstract class Account {
     }
 
     public void setWithdrawLimit(BigDecimal withdrawLimit) {
-        if(withdrawLimit == null){
+        if (withdrawLimit == null) {
             throw new InvalidAmountException("Error: Withdraw limit cannot be null");
         }
         if (withdrawLimit.compareTo(BigDecimal.ZERO) <= 0) {
@@ -105,6 +116,9 @@ public abstract class Account {
 
     /// TODO: porównać kolejnosc ifów - bedzie to mozna zrobic dopiero gdy bedzie gotowy checkingAccount
     public BigDecimal withdraw(BigDecimal amount) {
+        if (amount == null) {
+            throw new IllegalArgumentException("Error: the amount cannot be equal to null.");
+        }
         if (this.status != Status.ACTIVE) {
             throw new AccountStatusException("Błąd: konto nie jest aktywne.");
         }
@@ -124,6 +138,9 @@ public abstract class Account {
     }
 
     public BigDecimal deposit(BigDecimal amount) {
+        if (amount == null) {
+            throw new IllegalArgumentException("Error: the amount cannot be equal to null.");
+        }
         if (this.status != Status.ACTIVE) {
             throw new AccountStatusException("Błąd: konto nie jest aktywne.");
         }
