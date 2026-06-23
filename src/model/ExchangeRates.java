@@ -3,6 +3,8 @@ package model;
 import java.math.BigDecimal;
 
 public class ExchangeRates {
+    private static BigDecimal plnBuy = new BigDecimal("1.00");
+    private static BigDecimal plnSell = new BigDecimal("1.00");
     private static BigDecimal gbpBuy = new BigDecimal("4.9176");
     private static BigDecimal gbpSell = new BigDecimal("4.9612");
     private static BigDecimal usdBuy = new BigDecimal("3.6733");
@@ -36,6 +38,7 @@ public class ExchangeRates {
 
     public static BigDecimal getBuyRate(Currency currency) {
         return switch (currency) {
+            case PLN -> ExchangeRates.plnBuy;
             case GBP -> ExchangeRates.gbpBuy;
             case USD -> ExchangeRates.usdBuy;
             case EUR -> ExchangeRates.eurBuy;
@@ -44,6 +47,7 @@ public class ExchangeRates {
 
     public static BigDecimal getSellRate(Currency currency) {
         return switch (currency) {
+            case PLN -> ExchangeRates.plnSell;
             case GBP -> ExchangeRates.gbpSell;
             case USD -> ExchangeRates.usdSell;
             case EUR -> ExchangeRates.eurSell;
