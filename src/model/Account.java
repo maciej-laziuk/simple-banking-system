@@ -92,7 +92,7 @@ public abstract class Account {
 
     public void setDepositLimit(BigDecimal depositLimit) {
         if (depositLimit == null) {
-            throw new InvalidAmountException("Error: Deposit limit cannot be null");
+            throw new IllegalArgumentException("Error: Deposit limit cannot be null");
         }
         if (depositLimit.compareTo(BigDecimal.ZERO) <= 0) {
             throw new InvalidAmountException("Error: Deposit limit must be higher than 0");

@@ -25,7 +25,10 @@ public class CheckingAccount extends Account {
         if (this.getStatus() != Status.ACTIVE) {
             throw new AccountStatusException("Błąd: konto nie jest aktywne.");
         }
-        if (this.getBalance().subtract(amount).compareTo(this.overdraftLimit.negate())<0) {
+        if (amount == null) {
+            throw new IllegalArgumentException("Error: Withdraw cannot be null");
+        }
+        if (this.getBalance().subtract(amount).compareTo(this.overdraftLimit.negate()) < 0) {
             throw new InsufficientFundsException("Błąd: wypłata nie może być większa niż stan konta.");
         }
         if (amount.compareTo(BigDecimal.ZERO) <= 0) {
