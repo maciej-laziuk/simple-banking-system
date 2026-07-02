@@ -2,6 +2,7 @@ import model.Account;
 import model.CheckingAccount;
 import model.Customer;
 import model.Role;
+import model.exceptions.InsufficientFundsException;
 import model.exceptions.InvalidAmountException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -31,7 +32,7 @@ public class ChecckingAccountTest {
     }
 
     @Test
-    void withdrawNullTrhowsException() {
+    void withdrawNullThrowsException() {
         assertThrows(IllegalArgumentException.class, () -> checkingAccount.withdraw(null));
     }
 
@@ -43,6 +44,28 @@ public class ChecckingAccountTest {
     @Test
     void withdrawZeroValue() {
         assertThrows(InvalidAmountException.class, () -> checkingAccount.withdraw(new BigDecimal("00")));
+    }
+
+    @Test
+    void overdraftWhenResultIsMinus499ShouldBeAllowed(){
+        checkingAccount.deposit(new BigDecimal(100));
+        checkingAccount.withdraw(new BigDecimal(599));
+        BigDecimal balance = checkingAccount.getBalance();
+        assertEquals(0, balance.compareTo(new BigDecimal(499).negate()));
+    }
+
+    @Test
+    void overdraftWhenResultIsMinus500ShouldBeAllowed(){
+        checkingAccount.deposit(new BigDecimal(100));
+        checkingAccount.withdraw(new BigDecimal(600));
+        BigDecimal balance = checkingAccount.getBalance();
+        assertEquals(0, balance.compareTo(new BigDecimal(500).negate()));
+    }
+
+    @Test
+    void overdraftWhenResultIs501ShouldBeIllegal(){
+        checkingAccount.deposit(new BigDecimal(100));
+        assertThrows(InsufficientFundsException.class, () -> checkingAccount.withdraw(new BigDecimal(601)));
     }
 
 }
