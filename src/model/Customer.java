@@ -14,7 +14,7 @@ public class Customer {
     private Role role;
     private List<Account> accounts;
 
-    public Customer(String firstName, String lastName, String email, String login, String passwordHash, Role role){
+    public Customer(String firstName, String lastName, String email, String login, String passwordHash, Role role) {
         this.uuid = UUID.randomUUID();
         this.firstName = firstName;
         this.lastName = lastName;
@@ -25,31 +25,38 @@ public class Customer {
         this.accounts = new ArrayList<Account>();
     }
 
-    public UUID getUuid(){
+    public UUID getUuid() {
         return this.uuid;
     }
 
-    public String getFirstName(){
+    public String getFirstName() {
         return firstName;
     }
 
-    public String getLastName(){
+    public String getLastName() {
         return lastName;
     }
 
-    public String getEmail(){
+    public String getEmail() {
         return email;
     }
 
-    public String getLogin(){
+    public String getLogin() {
         return this.login;
     }
 
-    public Role getRole(){
+    public Role getRole() {
         return this.role;
     }
 
-    public List<Account> getAccounts(){
+    public List<Account> getAccounts() {
         return accounts;
+    }
+
+    public boolean isPasswordValid(String password) {
+        if (password == null) {
+            throw new IllegalArgumentException("Error: the password cannot be null.");
+        }
+        return password.equals(this.passwordHash);
     }
 }
