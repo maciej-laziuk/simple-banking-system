@@ -86,7 +86,7 @@ public abstract class Account {
         return createdAt;
     }
 
-    public Currency getCurrency(){
+    public Currency getCurrency() {
         return this.currency;
     }
 
@@ -161,7 +161,10 @@ public abstract class Account {
     }
 
     public void activateAccount() {
-        this.status = Status.ACTIVE;
+        if (this.status == Status.FROZEN) {
+            this.status = Status.ACTIVE;
+        }else
+        throw new AccountStatusException("Error: this account is either closed or already active - it cannot be activated");
     }
 
     public void closeAccount() {

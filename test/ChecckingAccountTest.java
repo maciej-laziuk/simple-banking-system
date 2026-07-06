@@ -1,14 +1,11 @@
 import model.Account;
-import model.CheckingAccount;
 import model.Customer;
-import model.Role;
 import model.exceptions.InsufficientFundsException;
 import model.exceptions.InvalidAmountException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import service.AccountFactory;
 
-import java.lang.reflect.Field;
 import java.math.BigDecimal;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -20,7 +17,7 @@ public class ChecckingAccountTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        checkingAccount = AccountFactory.createCheckingAccount((new Customer("Janusz", "Kowalski", "test@wp.pl", "testLogin", "testPassword", Role.CUSTOMER)), new BigDecimal("500"));
+        checkingAccount = AccountFactory.createCheckingAccount((new Customer("Janusz", "Kowalski", "test@wp.pl", "testLogin", "testPassword")), new BigDecimal("500"));
     }
 
     @Test
