@@ -20,6 +20,10 @@ public class Bank {
         return instance;
     }
 
+    public BigDecimal getBankBalance(){
+        return this.bankBalance;
+    }
+
     public BigDecimal collectTransferFee(BigDecimal amount) {
         if (amount == null) {
             throw new IllegalArgumentException("Error: the amount cannot be equal to null.");

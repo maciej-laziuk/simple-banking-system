@@ -11,8 +11,8 @@ import java.math.BigDecimal;
 public class TransactionService {
 
     public void transfer(Account source, Account target, BigDecimal amount) {
-        if (amount == null) {
-            throw new IllegalArgumentException("Error: amount cannot be null");
+        if (source == null || target == null || amount == null) {
+            throw new IllegalArgumentException("Error: source/target/amount cannot be null");
         }
         if (amount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new InvalidAmountException("Error: amount must be higher than 0;");

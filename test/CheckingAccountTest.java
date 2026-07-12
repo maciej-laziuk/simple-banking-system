@@ -11,9 +11,9 @@ import java.math.BigDecimal;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-public class ChecckingAccountTest {
+public class CheckingAccountTest {
 
-    Account checkingAccount;
+    private Account checkingAccount;
 
     @BeforeEach
     void setUp() throws Exception {
