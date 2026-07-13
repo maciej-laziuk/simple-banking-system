@@ -1,4 +1,6 @@
 import model.*;
+import model.exceptions.InsufficientFundsException;
+import model.exceptions.InvalidAmountException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -105,32 +107,31 @@ public class TransactionServiceTest {
         assertEquals(0, bank.getBankBalance().compareTo(BigDecimal.ZERO));
     }
 
-
-//
-//            1. PLN → PLN
-//    Wejście: amount=100, from=PLN, to=PLN. Oczekiwany wynik: zwrócona kwota niezmieniona (bez żadnego przeliczenia, bez użycia buyRate/sellRate).
-//
-//            2. PLN → waluta obca (dla każdej z trzech: GBP, USD, EUR)
-//    Wejście: amount=X, from=PLN, to=GBP/USD/EUR. Oczekiwany wynik: amount * ExchangeRates.getSellRate(to). Masz to już pośrednio przez transfer() dla USD — zrób bezpośrednio na convertAmount, i dopisz brakujące GBP/EUR.
-//
-//3. Waluta obca → PLN (dla każdej z trzech)
-//    Wejście: amount=X, from=GBP/USD/EUR, to=PLN. Oczekiwany wynik: amount * ExchangeRates.getBuyRate(from).
-//
-//            4. Waluta obca → inna waluta obca
-//    Wejście: np. from=EUR, to=USD. Oczekiwany wynik: IllegalArgumentException (masz to już przez transfer() jako transferEurToUsd — warto też bezpośrednio na convertAmount, bez owijania w transfer).
-//
-//            5. Ta sama waluta obca → ta sama waluta obca (edge case)
-//    Wejście: from=EUR, to=EUR. Zgodnie z aktualnym kodem (from != PLN && to != PLN → throw) — też rzuci wyjątek, mimo że from == to. Test, który to potwierdza, jednocześnie dokumentuje tę decyzję projektową (czy to zamierzone, czy błąd — możesz to potem przemyśleć).
-//
-//            6. Kwota ujemna / zerowa, wołana bezpośrednio na convertAmount
-//    Wejście: amount=-5 albo amount=0, from=PLN, to=USD. Zauważ: convertAmount nie waliduje znaku kwoty (tę walidację robi transfer() przed wywołaniem convertAmount). Co się stanie, jeśli zawołasz convertAmount z ujemną kwotą bez przechodzenia przez transfer()? Czy to jest zachowanie, którego chcesz, czy odkryjesz kolejny "gap" jak z equals()?
-//
-//            7. (już masz) null jako amount/from/to — pokryte przez convertAmountNullThrowsException.
-
     @ParameterizedTest
     @MethodSource("convertAmountNullCombinations")
     void convertAmountNullThrowsException(BigDecimal amount, Currency from, Currency to) {
         assertThrows(IllegalArgumentException.class, () -> transactionService.convertAmount(amount, from, to));
+    }
+
+    @Test
+    void transferZero() {
+        johnAccountEur.deposit(new BigDecimal("10"));
+        assertThrows(InvalidAmountException.class, () -> transactionService.transfer(johnAccountEur, harryAccountUsd, new BigDecimal("0")));
+    }
+
+    @Test
+    void transferMinus() {
+        johnAccountEur.deposit(new BigDecimal("10"));
+        assertThrows(InvalidAmountException.class, () -> transactionService.transfer(johnAccountEur, harryAccountUsd, new BigDecimal("-4")));
+    }
+
+    @Test
+    void transferPlnToEurInsufficientFunds() {
+        janAccountPln.deposit(new BigDecimal("10"));
+        assertThrows(InsufficientFundsException.class, () -> transactionService.transfer(janAccountPln, johnAccountEur, new BigDecimal("15")));
+        assertEquals(0, janAccountPln.getBalance().compareTo(new BigDecimal("10")));
+        assertEquals(0, johnAccountEur.getBalance().compareTo(BigDecimal.ZERO));
+        assertEquals(0, bank.getBankBalance().compareTo(BigDecimal.ZERO));
     }
 
     static Stream<Arguments> convertAmountNullCombinations() {
@@ -141,5 +142,45 @@ public class TransactionServiceTest {
                 Arguments.of(validAmount, null, Currency.EUR),
                 Arguments.of(validAmount, Currency.PLN, null)
         );
+    }
+
+    @Test
+    void convertAmountPlnToPln() {
+        BigDecimal convertResult = transactionService.convertAmount(new BigDecimal("100"), Currency.PLN, Currency.PLN);
+        assertEquals(0, convertResult.compareTo(new BigDecimal(100)));
+    }
+
+    @Test
+    void convertAmountPlnToGbp() {
+        BigDecimal convertResult = transactionService.convertAmount(new BigDecimal("100"), Currency.PLN, Currency.GBP);
+        BigDecimal exchangeResult = ExchangeRates.getSellRate(Currency.GBP).multiply(new BigDecimal("100"));
+        assertEquals(0, convertResult.compareTo(exchangeResult));
+    }
+
+    @Test
+    void convertAmountUsdToPln() {
+        BigDecimal convertResult = transactionService.convertAmount(new BigDecimal("100"), Currency.USD, Currency.PLN);
+        BigDecimal exchangeResult = ExchangeRates.getBuyRate(Currency.USD).multiply(new BigDecimal("100"));
+        assertEquals(0, convertResult.compareTo(exchangeResult));
+    }
+
+    @Test
+    void convertAmountGbpToUsd() {
+        assertThrows(IllegalArgumentException.class, () -> transactionService.convertAmount(new BigDecimal("100"), Currency.GBP, Currency.USD));
+    }
+
+    @Test
+    void convertAmountGbpToGbp() {
+        assertThrows(IllegalArgumentException.class, () -> transactionService.convertAmount(new BigDecimal("100"), Currency.GBP, Currency.GBP));
+    }
+
+    @Test
+    void convertAmountZero() {
+        assertThrows(InvalidAmountException.class, () -> transactionService.convertAmount(new BigDecimal("0"), Currency.PLN, Currency.GBP));
+    }
+
+    @Test
+    void convertAmountMinus() {
+        assertThrows(InvalidAmountException.class, () -> transactionService.convertAmount(new BigDecimal("-100"), Currency.PLN, Currency.GBP));
     }
 }

@@ -35,6 +35,9 @@ public class TransactionService {
         if (from != Currency.PLN && to != Currency.PLN) {
             throw new IllegalArgumentException("Error: At least one of the currencies must be PLN");
         }
+        if (amount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new InvalidAmountException("Error: amount must be higher than 0;");
+        }
         if (from == Currency.PLN && to == Currency.PLN) {
             convertedAmount = amount;
         }

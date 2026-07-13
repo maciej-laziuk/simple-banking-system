@@ -64,5 +64,4 @@ public class CheckingAccountTest {
         checkingAccount.deposit(new BigDecimal(100));
         assertThrows(InsufficientFundsException.class, () -> checkingAccount.withdraw(new BigDecimal(601)));
     }
-
 }
