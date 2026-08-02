@@ -19,6 +19,7 @@ public class TransactionService {
         }
 
         BigDecimal convertedAmount = convertAmount(amount, source.getCurrency(), target.getCurrency());
+        target.validateDeposit(convertedAmount);
         source.withdraw(amount);
         target.deposit(convertedAmount);
         if (!source.getCustomer().equals(target.getCustomer())) {

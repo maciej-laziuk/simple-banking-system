@@ -138,6 +138,13 @@ public abstract class Account {
     }
 
     public BigDecimal deposit(BigDecimal amount) {
+        validateDeposit(amount);
+        this.balance = this.balance.add(amount);
+        transactionHistory.add(new Transaction(TransactionType.DEPOSIT, amount, this.uuid, null, this.balance));
+        return this.balance;
+    }
+
+    public void validateDeposit(BigDecimal amount) {
         if (amount == null) {
             throw new IllegalArgumentException("Error: the amount cannot be equal to null.");
         }
@@ -150,10 +157,6 @@ public abstract class Account {
         if (amount.compareTo(depositLimit) > 0) {
             throw new DepositLimitException("Błąd: Limit przekroczony.");
         }
-        this.balance = this.balance.add(amount);
-
-        transactionHistory.add(new Transaction(TransactionType.DEPOSIT, amount, this.uuid, null, this.balance));
-        return this.balance;
     }
 
     public void freezeAccount() {
@@ -163,8 +166,8 @@ public abstract class Account {
     public void activateAccount() {
         if (this.status == Status.FROZEN) {
             this.status = Status.ACTIVE;
-        }else
-        throw new AccountStatusException("Error: this account is either closed or already active - it cannot be activated");
+        } else
+            throw new AccountStatusException("Error: this account is either closed or already active - it cannot be activated");
     }
 
     public void closeAccount() {
