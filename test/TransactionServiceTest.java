@@ -1,4 +1,5 @@
 import model.*;
+import model.exceptions.AccountStatusException;
 import model.exceptions.InsufficientFundsException;
 import model.exceptions.InvalidAmountException;
 import org.junit.jupiter.api.BeforeEach;
@@ -27,6 +28,7 @@ public class TransactionServiceTest {
     private Account johnAccountEur;
     private Account harryAccountUsd;
     private Account janAccountEur;
+    private Account frozenAccount;
 
     @BeforeEach
     void setUp() throws Exception {
@@ -41,6 +43,8 @@ public class TransactionServiceTest {
         robertTargetAccountPln = AccountFactory.createCheckingAccount(new Customer("Jan", "Nowak", "test2@testmail.pl", "janNowak", "testPassword2"), new BigDecimal("6000"));
         johnAccountEur = AccountFactory.createForeignAccount(new Customer("John", "Krasinky", "krasinsky@test.mail", "johnKrasinsky", "testPassword"), Currency.EUR);
         harryAccountUsd = AccountFactory.createForeignAccount(new Customer("John", "Smith", "john@test.com", "johnSmith", "test1234"), Currency.USD);
+        frozenAccount = AccountFactory.createCheckingAccount(new Customer("John", "Frozen", "john.frozen@wp.pl", "frozenAccountLogin", "test1234"), new BigDecimal("3000"));
+        frozenAccount.freezeAccount();
     }
 
     @ParameterizedTest
@@ -182,5 +186,14 @@ public class TransactionServiceTest {
     @Test
     void convertAmountMinus() {
         assertThrows(InvalidAmountException.class, () -> transactionService.convertAmount(new BigDecimal("-100"), Currency.PLN, Currency.GBP));
+    }
+
+    @Test
+    void transferToFrozenAccountLeavesSourceUntouched() {
+        janAccountPln.deposit(new BigDecimal("10"));
+        assertThrows(AccountStatusException.class, () -> transactionService.transfer(janAccountPln, frozenAccount, new BigDecimal("10")));
+        assertEquals(0, janAccountPln.getBalance().compareTo(new BigDecimal("10")));
+        assertEquals(0, frozenAccount.getBalance().compareTo(BigDecimal.ZERO));
+        assertEquals(0, bank.getBankBalance().compareTo(BigDecimal.ZERO));
     }
 }
