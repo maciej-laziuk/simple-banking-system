@@ -29,6 +29,7 @@ public class TransactionServiceTest {
     private Account harryAccountUsd;
     private Account janAccountEur;
     private Account frozenAccount;
+    private Account overdraftTestAccount;
 
     @BeforeEach
     void setUp() throws Exception {
@@ -45,6 +46,7 @@ public class TransactionServiceTest {
         harryAccountUsd = AccountFactory.createForeignAccount(new Customer("John", "Smith", "john@test.com", "johnSmith", "test1234"), Currency.USD);
         frozenAccount = AccountFactory.createCheckingAccount(new Customer("John", "Frozen", "john.frozen@wp.pl", "frozenAccountLogin", "test1234"), new BigDecimal("3000"));
         frozenAccount.freezeAccount();
+        overdraftTestAccount = AccountFactory.createCheckingAccount(new Customer("Janusz2", "Kowalski2", "test@testmail.pl", "januszKowalski2", "testPassword2"), new BigDecimal("100"));
     }
 
     @ParameterizedTest
@@ -129,11 +131,14 @@ public class TransactionServiceTest {
         assertThrows(InvalidAmountException.class, () -> transactionService.transfer(johnAccountEur, harryAccountUsd, new BigDecimal("-4")));
     }
 
+    //Zepsuty test transferPlnToEurInsufficientFunds w TransactionServiceTest —
+    // nie testuje tego, co deklaruje (source ma overdraft 2500 PLN, więc InsufficientFundsException nigdy nie leci). To najbliższy kandydat do naprawy.
+
     @Test
     void transferPlnToEurInsufficientFunds() {
-        janAccountPln.deposit(new BigDecimal("10"));
-        assertThrows(InsufficientFundsException.class, () -> transactionService.transfer(janAccountPln, johnAccountEur, new BigDecimal("15")));
-        assertEquals(0, janAccountPln.getBalance().compareTo(new BigDecimal("10")));
+        overdraftTestAccount.deposit(new BigDecimal("10"));
+        assertThrows(InsufficientFundsException.class, () -> transactionService.transfer(overdraftTestAccount, johnAccountEur, new BigDecimal("111")));
+        assertEquals(0, overdraftTestAccount.getBalance().compareTo(new BigDecimal("10")));
         assertEquals(0, johnAccountEur.getBalance().compareTo(BigDecimal.ZERO));
         assertEquals(0, bank.getBankBalance().compareTo(BigDecimal.ZERO));
     }
