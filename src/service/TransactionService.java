@@ -7,6 +7,7 @@ import model.ExchangeRates;
 import model.exceptions.InvalidAmountException;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 public class TransactionService {
 
@@ -43,10 +44,11 @@ public class TransactionService {
             convertedAmount = amount;
         }
         if (from == Currency.PLN && to != Currency.PLN) {
-            convertedAmount = amount.multiply(ExchangeRates.getSellRate(to));
-        }
+            convertedAmount = amount.divide(ExchangeRates.getSellRate(to), 2, RoundingMode.HALF_UP);
+            }
         if (from != Currency.PLN && to == Currency.PLN) {
-            convertedAmount = amount.multiply(ExchangeRates.getBuyRate(from));
+            convertedAmount = amount.multiply(ExchangeRates.getBuyRate(from)).setScale(2, RoundingMode.HALF_UP);
+            convertedAmount.setScale(2);
         }
         return convertedAmount;
     }
