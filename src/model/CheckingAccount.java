@@ -10,8 +10,8 @@ import java.math.BigDecimal;
 public class CheckingAccount extends Account {
     private BigDecimal overdraftLimit;
 
-    public CheckingAccount(Customer customer, BigDecimal depositLimit, BigDecimal withdrawLimit, BigDecimal overdraftLimit) {
-        super(customer, depositLimit, withdrawLimit);
+    public CheckingAccount(Customer customer, BigDecimal depositLimit, BigDecimal withdrawLimit, BigDecimal transferlimit, BigDecimal overdraftLimit) {
+        super(customer, depositLimit, withdrawLimit, transferlimit);
         this.overdraftLimit = overdraftLimit;
     }
 

@@ -6,8 +6,8 @@ public class CreditAccount extends Account {
     private BigDecimal creditLimit;
     private BigDecimal interestRate;
 
-    public CreditAccount(Customer customer, BigDecimal depositLimit, BigDecimal withdrawLimit, BigDecimal creditLimit, BigDecimal interestRate) {
-        super(customer, depositLimit, withdrawLimit);
+    public CreditAccount(Customer customer, BigDecimal depositLimit, BigDecimal withdrawLimit, BigDecimal transferlimit, BigDecimal creditLimit, BigDecimal interestRate) {
+        super(customer, depositLimit, withdrawLimit, transferlimit);
         this.creditLimit = creditLimit;
         this.interestRate = interestRate;
         this.setBalance(this.creditLimit);

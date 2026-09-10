@@ -5,8 +5,8 @@ import java.math.BigDecimal;
 public class SavingsAccount extends Account {
     private BigDecimal interestRate;
 
-    public SavingsAccount(Customer customer, BigDecimal depositLimit, BigDecimal withdrawLimit, BigDecimal interestRate) {
-        super(customer, depositLimit, withdrawLimit);
+    public SavingsAccount(Customer customer, BigDecimal depositLimit, BigDecimal withdrawLimit, BigDecimal transferLimit, BigDecimal interestRate) {
+         super(customer, depositLimit, withdrawLimit, transferLimit);
         this.interestRate = interestRate;
     }
 

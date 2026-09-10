@@ -14,12 +14,13 @@ public abstract class Account {
     private Status status;
     private BigDecimal depositLimit;
     private BigDecimal withdrawLimit;
+    private BigDecimal transferlimit;
     private List<Transaction> transactionHistory;
     private LocalDateTime createdAt;
     private Currency currency;
 
-    public Account(Customer customer, BigDecimal depositLimit, BigDecimal withdrawLimit) {
-        if (depositLimit == null || withdrawLimit == null) {
+    public Account(Customer customer, BigDecimal depositLimit, BigDecimal withdrawLimit, BigDecimal transferlimit) {
+        if (depositLimit == null || withdrawLimit == null || transferlimit == null) {
             throw new IllegalArgumentException("Błąd: Limit nie mogą byc nullem.");
         }
         this.uuid = UUID.randomUUID();
@@ -36,17 +37,18 @@ public abstract class Account {
         this.status = Status.ACTIVE;
         this.depositLimit = depositLimit;
         this.withdrawLimit = withdrawLimit;
+        this.transferlimit = transferlimit;
         this.transactionHistory = new ArrayList<Transaction>();
         this.createdAt = LocalDateTime.now();
         this.currency = Currency.PLN;
     }
 
     public Account(Customer customer) {
-        this(customer, new BigDecimal(1000), new BigDecimal(1000));
+        this(customer, new BigDecimal(1000), new BigDecimal(1000), new BigDecimal(1000));
     }
 
-    protected Account(Customer customer, BigDecimal depositLimit, BigDecimal withdrawLimit, Currency currency) {
-        this(customer, depositLimit, withdrawLimit);  // cała inicjalizacja + ustawia PLN
+    protected Account(Customer customer, BigDecimal depositLimit, BigDecimal withdrawLimit, BigDecimal transferlimit, Currency currency) {
+        this(customer, depositLimit, withdrawLimit, transferlimit);  // cała inicjalizacja + ustawia PLN
         this.currency = currency;                      // nadpisuje na właściwą walutę
     }
 
@@ -77,6 +79,9 @@ public abstract class Account {
     public BigDecimal getWithdrawLimit() {
         return this.withdrawLimit;
     }
+     public BigDecimal getTransferlimit(){
+        return this.transferlimit;
+     }
 
     public List<Transaction> getTransactionHistory() {
         return transactionHistory;
@@ -100,6 +105,7 @@ public abstract class Account {
         this.depositLimit = depositLimit;
     }
 
+    ///TODO zastanawoci sie czy potrzebujemy metody publicznej setDepositLimit() i setWithdrawLimit() i setTransferlimit()
     public void setWithdrawLimit(BigDecimal withdrawLimit) {
         if (withdrawLimit == null) {
             throw new InvalidAmountException("Error: Withdraw limit cannot be null");
@@ -108,6 +114,16 @@ public abstract class Account {
             throw new InvalidAmountException("Error: Withdaw limit must be higher than 0");
         }
         this.withdrawLimit = withdrawLimit;
+    }
+
+    public void setTransferlimit(BigDecimal transferlimit) {
+        if (transferlimit == null) {
+            throw new InvalidAmountException("Error: Withdraw limit cannot be null");
+        }
+        if (transferlimit.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new InvalidAmountException("Error: Withdaw limit must be higher than 0");
+        }
+        this.transferlimit = transferlimit;
     }
 
     public void setBalance(BigDecimal balance) {
