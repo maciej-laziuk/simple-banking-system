@@ -4,8 +4,8 @@ import java.math.BigDecimal;
 
 public class ForeignCurrencyAccount extends Account {
 
-    public ForeignCurrencyAccount(Customer customer, BigDecimal depositLimit, BigDecimal withdrawLimit, BigDecimal transferlimit, Currency currency) {
-        super(customer, depositLimit, withdrawLimit, transferlimit, currency);
+    public ForeignCurrencyAccount(Customer customer, BigDecimal depositLimit, BigDecimal withdrawLimit, BigDecimal transferLimit, Currency currency) {
+        super(customer, depositLimit, withdrawLimit, transferLimit, currency);
         if (currency.equals(Currency.PLN)){
             throw new IllegalArgumentException("Error: This is a foreign currency account - the currency must be different than PLN.");
         }

@@ -5,8 +5,8 @@ import java.math.BigDecimal;
 public class BusinessAccount extends Account {
     private BigDecimal monthlyFee;
 
-    public BusinessAccount(Customer customer, BigDecimal depositLimit, BigDecimal withdrawLimit, BigDecimal transferlimit, BigDecimal monthlyFee) {
-        super(customer, depositLimit, withdrawLimit, transferlimit);
+    public BusinessAccount(Customer customer, BigDecimal depositLimit, BigDecimal withdrawLimit, BigDecimal transferLimit, BigDecimal monthlyFee) {
+        super(customer, depositLimit, withdrawLimit, transferLimit);
         this.monthlyFee = monthlyFee;
     }
 

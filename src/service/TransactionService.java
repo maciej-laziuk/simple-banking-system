@@ -19,7 +19,7 @@ public class TransactionService {
         if (amount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new InvalidAmountException("Error: transfer amount must be higher than 0;");
         }
-        if (source.getTransferlimit().compareTo(amount) < 0){
+        if (source.getTransferLimit().compareTo(amount) < 0){
             throw new TransferLimitException("Error: transfer limit is lower than the transfer amount");
         }
 
