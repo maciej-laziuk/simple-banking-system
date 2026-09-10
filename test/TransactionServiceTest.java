@@ -13,6 +13,7 @@ import service.TransactionService;
 
 import java.lang.reflect.Field;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -81,7 +82,7 @@ public class TransactionServiceTest {
         janAccountPln.deposit(new BigDecimal("10"));
         transactionService.transfer(janAccountPln, harryAccountUsd, new BigDecimal("10"));
         assertEquals(0, janAccountPln.getBalance().compareTo(BigDecimal.ZERO));
-        BigDecimal result = new BigDecimal("10").multiply(ExchangeRates.getSellRate(Currency.USD));
+        BigDecimal result = new BigDecimal("10").divide(ExchangeRates.getSellRate(Currency.USD), 2, RoundingMode.HALF_UP);
         assertEquals(0, harryAccountUsd.getBalance().compareTo(result));
         assertEquals(0, bank.getBankBalance().compareTo(new BigDecimal("2.5")));
     }
@@ -108,7 +109,7 @@ public class TransactionServiceTest {
         janAccountPln.deposit(new BigDecimal("10"));
         transactionService.transfer(janAccountPln, janAccountEur, new BigDecimal("10"));
         assertEquals(0, janAccountPln.getBalance().compareTo(BigDecimal.ZERO));
-        BigDecimal result = new BigDecimal("10").multiply(ExchangeRates.getSellRate(Currency.EUR));
+        BigDecimal result = new BigDecimal("10").divide(ExchangeRates.getSellRate(Currency.EUR), 2, RoundingMode.HALF_UP);
         assertEquals(0, janAccountEur.getBalance().compareTo(result));
         assertEquals(0, bank.getBankBalance().compareTo(BigDecimal.ZERO));
     }
@@ -162,7 +163,7 @@ public class TransactionServiceTest {
     @Test
     void convertAmountPlnToGbp() {
         BigDecimal convertResult = transactionService.convertAmount(new BigDecimal("100"), Currency.PLN, Currency.GBP);
-        BigDecimal exchangeResult = ExchangeRates.getSellRate(Currency.GBP).multiply(new BigDecimal("100"));
+        BigDecimal exchangeResult = new BigDecimal(100).divide(ExchangeRates.getSellRate(Currency.GBP), 2, RoundingMode.HALF_UP);
         assertEquals(0, convertResult.compareTo(exchangeResult));
     }
 

@@ -45,10 +45,9 @@ public class TransactionService {
         }
         if (from == Currency.PLN && to != Currency.PLN) {
             convertedAmount = amount.divide(ExchangeRates.getSellRate(to), 2, RoundingMode.HALF_UP);
-            }
+        }
         if (from != Currency.PLN && to == Currency.PLN) {
             convertedAmount = amount.multiply(ExchangeRates.getBuyRate(from)).setScale(2, RoundingMode.HALF_UP);
-            convertedAmount.setScale(2);
         }
         return convertedAmount;
     }
