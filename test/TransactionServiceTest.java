@@ -2,6 +2,7 @@ import model.*;
 import model.exceptions.AccountStatusException;
 import model.exceptions.InsufficientFundsException;
 import model.exceptions.InvalidAmountException;
+import model.exceptions.TransferLimitException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -31,6 +32,7 @@ public class TransactionServiceTest {
     private Account janAccountEur;
     private Account frozenAccount;
     private Account overdraftTestAccount;
+    private Account transferLimitTestAccount;
 
     @BeforeEach
     void setUp() throws Exception {
@@ -47,7 +49,8 @@ public class TransactionServiceTest {
         harryAccountUsd = AccountFactory.createForeignAccount(new Customer("John", "Smith", "john@test.com", "johnSmith", "test1234"), Currency.USD);
         frozenAccount = AccountFactory.createCheckingAccount(new Customer("John", "Frozen", "john.frozen@wp.pl", "frozenAccountLogin", "test1234"), new BigDecimal("3000"));
         frozenAccount.freezeAccount();
-        overdraftTestAccount = AccountFactory.createCheckingAccount(new Customer("Janusz2", "Kowalski2", "test@testmail.pl", "januszKowalski2", "testPassword2"), new BigDecimal("100"));
+        overdraftTestAccount = AccountFactory.createCheckingAccount(new Customer("Janusz2", "Kowalski2", "test3@testmail.pl", "januszKowalski2", "testPassword2"), new BigDecimal("100"));
+        transferLimitTestAccount = AccountFactory.createCheckingAccount(new Customer("Janusz3", "Kowalski3", "test3@testmail.pl", "januszKowalski3", "testPassword3"), new BigDecimal("100"));
     }
 
     @ParameterizedTest
@@ -120,6 +123,16 @@ public class TransactionServiceTest {
         assertThrows(IllegalArgumentException.class, () -> transactionService.convertAmount(amount, from, to));
     }
 
+    static Stream<Arguments> convertAmountNullCombinations() {
+        BigDecimal validAmount = new BigDecimal("2000");
+
+        return Stream.of(
+                Arguments.of(null, Currency.PLN, Currency.EUR),
+                Arguments.of(validAmount, null, Currency.EUR),
+                Arguments.of(validAmount, Currency.PLN, null)
+        );
+    }
+
     @Test
     void transferZero() {
         johnAccountEur.deposit(new BigDecimal("10"));
@@ -142,16 +155,6 @@ public class TransactionServiceTest {
         assertEquals(0, overdraftTestAccount.getBalance().compareTo(new BigDecimal("10")));
         assertEquals(0, johnAccountEur.getBalance().compareTo(BigDecimal.ZERO));
         assertEquals(0, bank.getBankBalance().compareTo(BigDecimal.ZERO));
-    }
-
-    static Stream<Arguments> convertAmountNullCombinations() {
-        BigDecimal validAmount = new BigDecimal("2000");
-
-        return Stream.of(
-                Arguments.of(null, Currency.PLN, Currency.EUR),
-                Arguments.of(validAmount, null, Currency.EUR),
-                Arguments.of(validAmount, Currency.PLN, null)
-        );
     }
 
     @Test
@@ -200,6 +203,39 @@ public class TransactionServiceTest {
         assertThrows(AccountStatusException.class, () -> transactionService.transfer(janAccountPln, frozenAccount, new BigDecimal("10")));
         assertEquals(0, janAccountPln.getBalance().compareTo(new BigDecimal("10")));
         assertEquals(0, frozenAccount.getBalance().compareTo(BigDecimal.ZERO));
+        assertEquals(0, bank.getBankBalance().compareTo(BigDecimal.ZERO));
+    }
+
+    @ParameterizedTest
+    @MethodSource("transferLimitCombinations")
+    void transferWithinTransferLimitSucceeds(BigDecimal transferValue) {
+        transferLimitTestAccount.setTransferLimit(new BigDecimal("500"));
+        transferLimitTestAccount.deposit(new BigDecimal("500"));
+        BigDecimal transferLimitTestTestAccountDesiredBalance = transferLimitTestAccount.getBalance().subtract(transferValue);
+        BigDecimal janAccountPlnDesiredBalance = janAccountPln.getBalance().add(transferValue);
+        transactionService.transfer(transferLimitTestAccount, janAccountPln, transferValue);
+
+        assertEquals(0, transferLimitTestAccount.getBalance().compareTo(transferLimitTestTestAccountDesiredBalance));
+        assertEquals(0, bank.getBankBalance().compareTo(new BigDecimal("2.50")));
+        assertEquals(0, janAccountPln.getBalance().compareTo(janAccountPlnDesiredBalance));
+    }
+
+    static Stream<Arguments> transferLimitCombinations() {
+        return Stream.of(
+                Arguments.of(new BigDecimal("499")),
+                Arguments.of(new BigDecimal("500"))
+        );
+    }
+
+    @Test
+    void transferExceedingTransferLimitThrowsException() {
+        transferLimitTestAccount.setTransferLimit(new BigDecimal("400"));
+        transferLimitTestAccount.deposit(new BigDecimal("500"));
+        janAccountPln.deposit(new BigDecimal("500"));
+
+        assertThrows(TransferLimitException.class, () -> transactionService.transfer(transferLimitTestAccount, janAccountPln, new BigDecimal("401")));
+        assertEquals(0, transferLimitTestAccount.getBalance().compareTo(new BigDecimal("500")));
+        assertEquals(0, janAccountPln.getBalance().compareTo(new BigDecimal("500")));
         assertEquals(0, bank.getBankBalance().compareTo(BigDecimal.ZERO));
     }
 }
