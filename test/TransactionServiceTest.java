@@ -238,4 +238,16 @@ public class TransactionServiceTest {
         assertEquals(0, janAccountPln.getBalance().compareTo(new BigDecimal("500")));
         assertEquals(0, bank.getBankBalance().compareTo(BigDecimal.ZERO));
     }
+
+    @Test
+    void transferLimitCheckedBeforeCurrencyConversion() {
+        janAccountEur.setTransferLimit(new BigDecimal("400"));
+        janAccountEur.deposit(new BigDecimal("500"));
+        transferLimitTestAccount.setDepositLimit(new BigDecimal("2500"));
+        transactionService.transfer(janAccountEur, transferLimitTestAccount, new BigDecimal("400"));
+
+        assertEquals(0, janAccountEur.getBalance().compareTo(new BigDecimal("100")));
+        assertEquals(0, transferLimitTestAccount.getBalance().compareTo(new BigDecimal("400").multiply(new BigDecimal("4.2140"))));
+        assertEquals(0, bank.getBankBalance().compareTo(new BigDecimal("2.50")));
+    }
 }
