@@ -126,7 +126,7 @@ public abstract class Account {
         this.transferLimit = transferlimit;
     }
 
-    public void setBalance(BigDecimal balance) {
+    protected void setBalance(BigDecimal balance) {
         this.balance = balance;
     }
 
