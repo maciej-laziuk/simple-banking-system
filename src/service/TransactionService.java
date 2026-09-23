@@ -36,29 +36,38 @@ public class TransactionService {
         }
     }
 
+    private BigDecimal convertAmountPlnToForeign(BigDecimal amount, Currency to) {
+        BigDecimal convertedAmount = null;
+        convertedAmount = amount.divide(ExchangeRates.getSellRate(to), 2, RoundingMode.HALF_UP);
+        return convertedAmount;
+    }
+
+    private BigDecimal convertAmountForeignToPln(BigDecimal amount, Currency from){
+        BigDecimal convertedAmount = null;
+        convertedAmount = amount.multiply(ExchangeRates.getBuyRate(from)).setScale(2, RoundingMode.HALF_UP);
+        return convertedAmount;
+    }
+
     public BigDecimal convertAmount(BigDecimal amount, Currency from, Currency to) {
         BigDecimal convertedAmount = null;
 
         if (amount == null || from == null || to == null) {
             throw new IllegalArgumentException("Error: Parameters cannot be null");
         }
-
         if (amount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new InvalidAmountException("Error: Amount must be higher than 0;");
         }
-
         if (from == to) {
             convertedAmount = amount;
         } else if (from != Currency.PLN && to != Currency.PLN) {
-            convertedAmount = amount.multiply(ExchangeRates.getBuyRate(from)).setScale(2, RoundingMode.HALF_UP);
-            convertedAmount = convertedAmount.divide(ExchangeRates.getSellRate(to), 2, RoundingMode.HALF_UP);
+            convertedAmount = convertAmountForeignToPln(amount, from);
+            convertedAmount = convertAmountPlnToForeign(convertedAmount, to);
         }
-
         if (from == Currency.PLN && to != Currency.PLN) {
-            convertedAmount = amount.divide(ExchangeRates.getSellRate(to), 2, RoundingMode.HALF_UP);
+            convertedAmount = convertAmountPlnToForeign(amount, to);
         }
         if (from != Currency.PLN && to == Currency.PLN) {
-            convertedAmount = amount.multiply(ExchangeRates.getBuyRate(from)).setScale(2, RoundingMode.HALF_UP);
+            convertedAmount = convertAmountForeignToPln(amount, from);
         }
         return convertedAmount;
     }
