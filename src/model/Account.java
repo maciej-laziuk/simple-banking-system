@@ -79,9 +79,10 @@ public abstract class Account {
     public BigDecimal getWithdrawLimit() {
         return this.withdrawLimit;
     }
-     public BigDecimal getTransferLimit(){
+
+    public BigDecimal getTransferLimit() {
         return this.transferLimit;
-     }
+    }
 
     public List<Transaction> getTransactionHistory() {
         return transactionHistory;
@@ -105,7 +106,7 @@ public abstract class Account {
         this.depositLimit = depositLimit;
     }
 
-    ///TODO zastanawoci sie czy potrzebujemy metody publicznej setDepositLimit() i setWithdrawLimit() i setTransferlimit()
+    /// TODO zastanawoci sie czy potrzebujemy metody publicznej setDepositLimit() i setWithdrawLimit() i setTransferlimit()
     public void setWithdrawLimit(BigDecimal withdrawLimit) {
         if (withdrawLimit == null) {
             throw new InvalidAmountException("Error: Withdraw limit cannot be null");
@@ -132,6 +133,14 @@ public abstract class Account {
 
     /// TODO: porównać kolejnosc ifów - bedzie to mozna zrobic dopiero gdy bedzie gotowy checkingAccount
     public BigDecimal withdraw(BigDecimal amount) {
+        validateWithdraw(amount);
+        this.balance = this.balance.subtract(amount);
+        transactionHistory.add(new Transaction(TransactionType.WITHDRAWAL, amount, this.uuid, null, this.balance));
+
+        return this.balance;
+    }
+
+    public void validateWithdraw(BigDecimal amount) {
         if (amount == null) {
             throw new IllegalArgumentException("Error: the amount cannot be equal to null.");
         }
@@ -147,10 +156,6 @@ public abstract class Account {
         if (amount.compareTo(withdrawLimit) > 0) {
             throw new WithdrawLimitException("Błąd: Limit przekroczony.");
         }
-        this.balance = this.balance.subtract(amount);
-        transactionHistory.add(new Transaction(TransactionType.WITHDRAWAL, amount, this.uuid, null, this.balance));
-
-        return this.balance;
     }
 
     public BigDecimal deposit(BigDecimal amount) {

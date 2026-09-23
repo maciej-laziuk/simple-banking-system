@@ -22,6 +22,15 @@ public class CheckingAccount extends Account {
 
     @Override
     public BigDecimal withdraw(BigDecimal amount) {
+        validateWithdraw(amount);
+        this.setBalance(this.getBalance().subtract(amount));
+        this.getTransactionHistory().add(new Transaction(TransactionType.WITHDRAWAL, amount, this.getUuid(), null, this.getBalance()));
+
+        return this.getBalance();
+    }
+
+    @Override
+    public void validateWithdraw(BigDecimal amount) {
         if (this.getStatus() != Status.ACTIVE) {
             throw new AccountStatusException("Błąd: konto nie jest aktywne.");
         }
@@ -37,9 +46,5 @@ public class CheckingAccount extends Account {
         if (amount.compareTo(this.getWithdrawLimit()) > 0) {
             throw new WithdrawLimitException("Błąd: Limit przekroczony.");
         }
-        this.setBalance(this.getBalance().subtract(amount));
-        this.getTransactionHistory().add(new Transaction(TransactionType.WITHDRAWAL, amount, this.getUuid(), null, this.getBalance()));
-
-        return this.getBalance();
     }
 }

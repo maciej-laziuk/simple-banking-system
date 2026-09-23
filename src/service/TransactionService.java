@@ -12,6 +12,8 @@ import java.math.RoundingMode;
 
 public class TransactionService {
 
+    private BigDecimal bankFee = new BigDecimal("2.5");
+
     public void transfer(Account source, Account target, BigDecimal amount) {
         if (source == null || target == null || amount == null) {
             throw new IllegalArgumentException("Error: source/target/transfer amount cannot be null");
@@ -19,16 +21,18 @@ public class TransactionService {
         if (amount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new InvalidAmountException("Error: transfer amount must be higher than 0;");
         }
-        if (source.getTransferLimit().compareTo(amount) < 0){
+        if (source.getTransferLimit().compareTo(amount.add(bankFee)) < 0) {
             throw new TransferLimitException("Error: transfer limit is lower than the transfer amount");
         }
 
         BigDecimal convertedAmount = convertAmount(amount, source.getCurrency(), target.getCurrency());
         target.validateDeposit(convertedAmount);
+        source.validateWithdraw(amount.add(bankFee));
         source.withdraw(amount);
+        source.withdraw(bankFee);
         target.deposit(convertedAmount);
         if (!source.getCustomer().equals(target.getCustomer())) {
-            Bank.getInstance().collectTransferFee(new BigDecimal("2.50"));
+            Bank.getInstance().collectTransferFee(bankFee);
         }
     }
 
