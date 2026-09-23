@@ -16,6 +16,7 @@ public class BusinessAccount extends Account {
     }
 
     public BigDecimal applyMonthlyFee() {
+        checkAccountNotClosed();
         setBalance(this.getBalance().subtract(this.monthlyFee));
         return this.getBalance();
     }

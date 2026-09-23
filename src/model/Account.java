@@ -181,6 +181,9 @@ public abstract class Account {
     }
 
     public void freezeAccount() {
+        if (this.status == Status.CLOSED){
+            throw new AccountStatusException("Error: this account is closed - it can't be frozen");
+        }
         this.status = Status.FROZEN;
     }
 
@@ -193,5 +196,11 @@ public abstract class Account {
 
     public void closeAccount() {
         this.status = Status.CLOSED;
+    }
+
+    public void checkAccountNotClosed(){
+        if(this.getStatus() == Status.CLOSED){
+            throw new AccountStatusException("Error: this account is closed.");
+        }
     }
 }

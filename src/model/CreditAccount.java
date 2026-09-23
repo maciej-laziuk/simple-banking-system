@@ -20,6 +20,7 @@ public class CreditAccount extends Account {
     }
 
     public BigDecimal applyInterest() {
+        checkAccountNotClosed();
         this.setBalance(getBalance().subtract(this.creditLimit.subtract(this.getBalance()).multiply(this.interestRate).divide(BigDecimal.valueOf(12))));
         return this.getBalance();
     }
