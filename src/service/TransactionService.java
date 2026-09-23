@@ -42,15 +42,18 @@ public class TransactionService {
         if (amount == null || from == null || to == null) {
             throw new IllegalArgumentException("Error: Parameters cannot be null");
         }
-        if (from != Currency.PLN && to != Currency.PLN) {
-            throw new IllegalArgumentException("Error: At least one of the currencies must be PLN");
-        }
+
         if (amount.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new InvalidAmountException("Error: amount must be higher than 0;");
+            throw new InvalidAmountException("Error: Amount must be higher than 0;");
         }
-        if (from == Currency.PLN && to == Currency.PLN) {
+
+        if (from == to) {
             convertedAmount = amount;
+        } else if (from != Currency.PLN && to != Currency.PLN) {
+            convertedAmount = amount.multiply(ExchangeRates.getBuyRate(from)).setScale(2, RoundingMode.HALF_UP);
+            convertedAmount = convertedAmount.divide(ExchangeRates.getSellRate(to), 2, RoundingMode.HALF_UP);
         }
+
         if (from == Currency.PLN && to != Currency.PLN) {
             convertedAmount = amount.divide(ExchangeRates.getSellRate(to), 2, RoundingMode.HALF_UP);
         }
