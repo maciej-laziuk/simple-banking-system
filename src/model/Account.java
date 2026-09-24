@@ -181,25 +181,33 @@ public abstract class Account {
     }
 
     public void freezeAccount() {
-        if (this.status == Status.CLOSED){
+        if (this.status == Status.CLOSED) {
             throw new AccountStatusException("Error: this account is closed - it can't be frozen");
         }
         this.status = Status.FROZEN;
     }
 
     public void activateAccount() {
-        if (this.status == Status.FROZEN) {
-            this.status = Status.ACTIVE;
-        } else
-            throw new AccountStatusException("Error: this account is either closed or already active - it cannot be activated");
+        switch (status) {
+            case CLOSED:
+                throw new AccountStatusException("Error: this account is closed - it can't be activated");
+
+            case ACTIVE:
+                throw new AccountStatusException("Error: this account is already active - it can't be activated again");
+            case FROZEN:
+                this.status = Status.ACTIVE;
+                break;
+            default:
+                throw new AccountStatusException("Error: this account has an unknown status");
+        }
     }
 
     public void closeAccount() {
         this.status = Status.CLOSED;
     }
 
-    public void checkAccountNotClosed(){
-        if(this.getStatus() == Status.CLOSED){
+    public void checkAccountNotClosed() {
+        if (this.getStatus() == Status.CLOSED) {
             throw new AccountStatusException("Error: this account is closed.");
         }
     }
