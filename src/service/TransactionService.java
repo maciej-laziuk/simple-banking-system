@@ -21,19 +21,33 @@ public class TransactionService {
         if (amount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new InvalidAmountException("Error: transfer amount must be higher than 0;");
         }
-        if (source.getTransferLimit().compareTo(amount.add(bankFee)) < 0) {
-            throw new TransferLimitException("Error: transfer limit is lower than the transfer amount");
-        }
+
+        boolean sameCustomer = accountsBelongToSameCustomer(source, target);
 
         BigDecimal convertedAmount = convertAmount(amount, source.getCurrency(), target.getCurrency());
         target.validateDeposit(convertedAmount);
-        source.validateWithdraw(amount.add(bankFee));
-        source.withdraw(amount);
-        source.withdraw(bankFee);
-        target.deposit(convertedAmount);
-        if (!source.getCustomer().equals(target.getCustomer())) {
+
+        if (sameCustomer) {
+            if (source.getTransferLimit().compareTo(amount) < 0) {
+                throw new TransferLimitException("Error: transfer limit is lower than the transfer amount");
+            }
+            source.validateWithdraw(amount);
+            source.withdraw(amount);
+            target.deposit(convertedAmount);
+        } else {
+            if (source.getTransferLimit().compareTo(amount) < 0) {
+                throw new TransferLimitException("Error: transfer limit is lower than the transfer amount");
+            }
+            source.validateWithdraw(amount.add(bankFee));
+            source.withdraw(amount);
+            source.withdraw(bankFee);
             Bank.getInstance().collectTransferFee(bankFee);
+            target.deposit(convertedAmount);
         }
+    }
+
+    private boolean accountsBelongToSameCustomer(Account source, Account target) {
+        return source.getCustomer().equals(target.getCustomer());
     }
 
     private BigDecimal convertAmountPlnToForeign(BigDecimal amount, Currency to) {
@@ -42,7 +56,7 @@ public class TransactionService {
         return convertedAmount;
     }
 
-    private BigDecimal convertAmountForeignToPln(BigDecimal amount, Currency from){
+    private BigDecimal convertAmountForeignToPln(BigDecimal amount, Currency from) {
         BigDecimal convertedAmount = null;
         convertedAmount = amount.multiply(ExchangeRates.getBuyRate(from)).setScale(2, RoundingMode.HALF_UP);
         return convertedAmount;

@@ -191,7 +191,6 @@ public abstract class Account {
         switch (status) {
             case CLOSED:
                 throw new AccountStatusException("Error: this account is closed - it can't be activated");
-
             case ACTIVE:
                 throw new AccountStatusException("Error: this account is already active - it can't be activated again");
             case FROZEN:
