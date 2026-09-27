@@ -27,6 +27,8 @@ public class TransactionService {
         BigDecimal convertedAmount = convertAmount(amount, source.getCurrency(), target.getCurrency());
         target.validateDeposit(convertedAmount);
 
+        BigDecimal convertedBankFee = convertAmount(bankFee, Currency.PLN, source.getCurrency());
+
         if (sameCustomer) {
             if (source.getTransferLimit().compareTo(amount) < 0) {
                 throw new TransferLimitException("Error: transfer limit is lower than the transfer amount");
@@ -38,9 +40,9 @@ public class TransactionService {
             if (source.getTransferLimit().compareTo(amount) < 0) {
                 throw new TransferLimitException("Error: transfer limit is lower than the transfer amount");
             }
-            source.validateWithdraw(amount.add(bankFee));
+            source.validateWithdraw(amount.add(convertedBankFee));
             source.withdraw(amount);
-            source.withdraw(bankFee);
+            source.withdraw(convertedBankFee);
             Bank.getInstance().collectTransferFee(bankFee);
             target.deposit(convertedAmount);
         }

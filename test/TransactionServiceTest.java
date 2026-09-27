@@ -73,18 +73,18 @@ public class TransactionServiceTest {
     //PLN -> PLN
     @Test
     void transferPlnToPln() {
-        janAccountPln.deposit(new BigDecimal("10"));
+        janAccountPln.deposit(new BigDecimal("15"));
         transactionService.transfer(janAccountPln, robertTargetAccountPln, new BigDecimal(10));
-        assertEquals(0, janAccountPln.getBalance().compareTo(new BigDecimal("0")));
+        assertEquals(0, janAccountPln.getBalance().compareTo(new BigDecimal("2.5")));
         assertEquals(0, robertTargetAccountPln.getBalance().compareTo(new BigDecimal("10")));
         assertEquals(0, bank.getBankBalance().compareTo(new BigDecimal("2.5")));
     }
 
     @Test
     void transferPlnToUsd() {
-        janAccountPln.deposit(new BigDecimal("10"));
+        janAccountPln.deposit(new BigDecimal("15"));
         transactionService.transfer(janAccountPln, harryAccountUsd, new BigDecimal("10"));
-        assertEquals(0, janAccountPln.getBalance().compareTo(BigDecimal.ZERO));
+        assertEquals(0, janAccountPln.getBalance().compareTo(new BigDecimal("2.5")));
         BigDecimal result = new BigDecimal("10").divide(ExchangeRates.getSellRate(Currency.USD), 2, RoundingMode.HALF_UP);
         assertEquals(0, harryAccountUsd.getBalance().compareTo(result));
         assertEquals(0, bank.getBankBalance().compareTo(new BigDecimal("2.5")));
@@ -92,10 +92,15 @@ public class TransactionServiceTest {
 
     @Test
     void transferEurToPln() {
-        johnAccountEur.deposit(new BigDecimal("10"));
-        transactionService.transfer(johnAccountEur, robertTargetAccountPln, new BigDecimal("10"));
-        assertEquals(0, johnAccountEur.getBalance().compareTo(BigDecimal.ZERO));
+        johnAccountEur.deposit(new BigDecimal("20"));
+        BigDecimal transferAmount = new BigDecimal("10");
+        BigDecimal convertedBankFee = new BigDecimal("2.5").divide(ExchangeRates.getSellRate(Currency.EUR), 2, RoundingMode.HALF_UP);
+        BigDecimal expectedJohnBalance = johnAccountEur.getBalance().subtract(transferAmount.add(convertedBankFee));
         BigDecimal result = new BigDecimal("10").multiply(ExchangeRates.getBuyRate(Currency.EUR));
+
+        transactionService.transfer(johnAccountEur, robertTargetAccountPln, transferAmount);
+
+        assertEquals(0, johnAccountEur.getBalance().compareTo(expectedJohnBalance));
         assertEquals(0, robertTargetAccountPln.getBalance().compareTo(result));
         assertEquals(0, bank.getBankBalance().compareTo(new BigDecimal("2.5")));
     }
@@ -103,8 +108,19 @@ public class TransactionServiceTest {
     //    waluta obca → waluta obca (powinno rzucić wyjątek — obie różne od PLN)
     @Test
     void transferEurToUsd() {
-        johnAccountEur.deposit(new BigDecimal("10"));
-        assertThrows(IllegalArgumentException.class, () -> transactionService.transfer(johnAccountEur, harryAccountUsd, new BigDecimal("10")));
+        johnAccountEur.deposit(new BigDecimal("20"));
+        BigDecimal transferAmount = new BigDecimal("10");
+        BigDecimal convertedBankFee = new BigDecimal("2.5").divide(ExchangeRates.getSellRate(Currency.EUR), 2, RoundingMode.HALF_UP);
+        BigDecimal expectedJohnBalance = johnAccountEur.getBalance().subtract(transferAmount.add(convertedBankFee));
+        BigDecimal eurConvertedToPln = transferAmount.multiply(ExchangeRates.getBuyRate(Currency.EUR));
+        BigDecimal plnConvertedToUSD = eurConvertedToPln.divide(ExchangeRates.getSellRate(Currency.USD), 2, RoundingMode.HALF_UP);
+
+        transactionService.transfer(johnAccountEur, harryAccountUsd, transferAmount);
+
+        assertEquals(0, transactionService.convertAmount(transferAmount, Currency.EUR, Currency.USD).compareTo(plnConvertedToUSD));
+        assertEquals(0, harryAccountUsd.getBalance().compareTo(plnConvertedToUSD));
+        assertEquals(0, johnAccountEur.getBalance().compareTo(expectedJohnBalance));
+        assertEquals(0, bank.getBankBalance().compareTo(new BigDecimal("2.5")));
     }
 
     @Test
@@ -179,12 +195,15 @@ public class TransactionServiceTest {
 
     @Test
     void convertAmountGbpToUsd() {
-        assertThrows(IllegalArgumentException.class, () -> transactionService.convertAmount(new BigDecimal("100"), Currency.GBP, Currency.USD));
+        BigDecimal amount = new BigDecimal("100");
+        BigDecimal gbpConvertedToPln = amount.multiply(ExchangeRates.getBuyRate(Currency.GBP));
+        BigDecimal plnConvertedToUSD = gbpConvertedToPln.divide(ExchangeRates.getSellRate(Currency.USD), 2, RoundingMode.HALF_UP);
+        assertEquals(0, transactionService.convertAmount(amount, Currency.GBP, Currency.USD).compareTo(plnConvertedToUSD));
     }
 
     @Test
     void convertAmountGbpToGbp() {
-        assertThrows(IllegalArgumentException.class, () -> transactionService.convertAmount(new BigDecimal("100"), Currency.GBP, Currency.GBP));
+        assertEquals(0, transactionService.convertAmount(new BigDecimal("100"), Currency.GBP, Currency.GBP).compareTo(new BigDecimal("100")));
     }
 
     @Test
@@ -211,11 +230,11 @@ public class TransactionServiceTest {
     void transferWithinTransferLimitSucceeds(BigDecimal transferValue) {
         transferLimitTestAccount.setTransferLimit(new BigDecimal("500"));
         transferLimitTestAccount.deposit(new BigDecimal("500"));
-        BigDecimal transferLimitTestTestAccountDesiredBalance = transferLimitTestAccount.getBalance().subtract(transferValue);
+        BigDecimal transferLimitTestAccountDesiredBalance = transferLimitTestAccount.getBalance().subtract(transferValue.add(new BigDecimal("2.5")));
         BigDecimal janAccountPlnDesiredBalance = janAccountPln.getBalance().add(transferValue);
         transactionService.transfer(transferLimitTestAccount, janAccountPln, transferValue);
 
-        assertEquals(0, transferLimitTestAccount.getBalance().compareTo(transferLimitTestTestAccountDesiredBalance));
+        assertEquals(0, transferLimitTestAccount.getBalance().compareTo(transferLimitTestAccountDesiredBalance));
         assertEquals(0, bank.getBankBalance().compareTo(new BigDecimal("2.50")));
         assertEquals(0, janAccountPln.getBalance().compareTo(janAccountPlnDesiredBalance));
     }
@@ -242,11 +261,15 @@ public class TransactionServiceTest {
     @Test
     void transferLimitCheckedBeforeCurrencyConversion() {
         janAccountEur.setTransferLimit(new BigDecimal("400"));
+        BigDecimal transferAmount = new BigDecimal("400");
         janAccountEur.deposit(new BigDecimal("500"));
         transferLimitTestAccount.setDepositLimit(new BigDecimal("2500"));
-        transactionService.transfer(janAccountEur, transferLimitTestAccount, new BigDecimal("400"));
+        BigDecimal convertedBankFee = new BigDecimal("2.5").divide(ExchangeRates.getSellRate(Currency.EUR), 2, RoundingMode.HALF_UP);
+        BigDecimal expectedJanBalance = janAccountEur.getBalance().subtract(transferAmount.add(convertedBankFee));
 
-        assertEquals(0, janAccountEur.getBalance().compareTo(new BigDecimal("100")));
+        transactionService.transfer(janAccountEur, transferLimitTestAccount, transferAmount);
+
+        assertEquals(0, janAccountEur.getBalance().compareTo(expectedJanBalance));
         assertEquals(0, transferLimitTestAccount.getBalance().compareTo(new BigDecimal("400").multiply(new BigDecimal("4.2140"))));
         assertEquals(0, bank.getBankBalance().compareTo(new BigDecimal("2.50")));
     }
