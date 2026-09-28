@@ -273,4 +273,14 @@ public class TransactionServiceTest {
         assertEquals(0, transferLimitTestAccount.getBalance().compareTo(new BigDecimal("400").multiply(new BigDecimal("4.2140"))));
         assertEquals(0, bank.getBankBalance().compareTo(new BigDecimal("2.50")));
     }
+
+    @Test
+    void transferLimitCheckedBeforeInsufficientFunds(){
+        transferLimitTestAccount.setTransferLimit(new BigDecimal("50"));
+        transferLimitTestAccount.deposit(new BigDecimal("10"));
+        assertThrows(TransferLimitException.class, () -> transactionService.transfer(transferLimitTestAccount, janAccountPln, new BigDecimal("200")));
+        assertEquals(0, transferLimitTestAccount.getBalance().compareTo(new BigDecimal("10")));
+        assertEquals(0, janAccountPln.getBalance().compareTo(BigDecimal.ZERO));
+        assertEquals(0, bank.getBankBalance().compareTo(BigDecimal.ZERO));
+    }
 }
