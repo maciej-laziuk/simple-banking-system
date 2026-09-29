@@ -15,31 +15,21 @@ public class TransactionService {
     private BigDecimal bankFee = new BigDecimal("2.5");
 
     public void transfer(Account source, Account target, BigDecimal amount) {
-        if (source == null || target == null || amount == null) {
-            throw new IllegalArgumentException("Error: source/target/transfer amount cannot be null");
-        }
-        if (amount.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new InvalidAmountException("Error: transfer amount must be higher than 0;");
-        }
-
+        validateTransfer(source, target, amount);
         boolean sameCustomer = accountsBelongToSameCustomer(source, target);
-
         BigDecimal convertedAmount = convertAmount(amount, source.getCurrency(), target.getCurrency());
         target.validateDeposit(convertedAmount);
-
         BigDecimal convertedBankFee = convertAmount(bankFee, Currency.PLN, source.getCurrency());
 
+        if (source.getTransferLimit().compareTo(amount) < 0) {
+            throw new TransferLimitException("Error: transfer limit is lower than the transfer amount");
+        }
+
         if (sameCustomer) {
-            if (source.getTransferLimit().compareTo(amount) < 0) {
-                throw new TransferLimitException("Error: transfer limit is lower than the transfer amount");
-            }
             source.validateWithdraw(amount);
             source.withdraw(amount);
             target.deposit(convertedAmount);
         } else {
-            if (source.getTransferLimit().compareTo(amount) < 0) {
-                throw new TransferLimitException("Error: transfer limit is lower than the transfer amount");
-            }
             source.validateWithdraw(amount.add(convertedBankFee));
             source.withdraw(amount);
             source.withdraw(convertedBankFee);
@@ -86,5 +76,14 @@ public class TransactionService {
             convertedAmount = convertAmountForeignToPln(amount, from);
         }
         return convertedAmount;
+    }
+
+    private void validateTransfer(Account source, Account target, BigDecimal amount) {
+        if (source == null || target == null || amount == null) {
+            throw new IllegalArgumentException("Error: source/target/transfer amount cannot be null");
+        }
+        if (amount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new InvalidAmountException("Error: transfer amount must be higher than 0;");
+        }
     }
 }
