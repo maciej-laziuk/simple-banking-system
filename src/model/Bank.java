@@ -1,6 +1,5 @@
 package model;
 
-import model.exceptions.InsufficientFundsException;
 import model.exceptions.InvalidAmountException;
 
 import java.math.BigDecimal;
@@ -20,7 +19,7 @@ public class Bank {
         return instance;
     }
 
-    public BigDecimal getBankBalance(){
+    public BigDecimal getBankBalance() {
         return this.bankBalance;
     }
 
@@ -35,8 +34,15 @@ public class Bank {
         return this.bankBalance = bankBalance.add(amount);
     }
 
-    ///TODO work on it
-    public BigDecimal collectInterest(BigDecimal amount){
-        return new BigDecimal(1);
+
+    public BigDecimal collectInterest(BigDecimal amount) {
+        if (amount == null) {
+            throw new IllegalArgumentException("Error: the amount cannot be equal to null.");
+        }
+        if (amount.compareTo(BigDecimal.ZERO) < 0) {
+            throw new InvalidAmountException(("Error: the amount can't be lower than 0."));
+        }
+
+        return this.bankBalance = this.bankBalance.add(amount);
     }
 }
