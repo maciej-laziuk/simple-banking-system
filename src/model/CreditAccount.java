@@ -1,8 +1,10 @@
 package model;
 
+import service.InterestBearing;
+
 import java.math.BigDecimal;
 
-public class CreditAccount extends Account {
+public class CreditAccount extends Account implements InterestBearing {
     private BigDecimal creditLimit;
     private BigDecimal interestRate;
 
@@ -21,7 +23,14 @@ public class CreditAccount extends Account {
 
     public BigDecimal applyInterest() {
         checkAccountNotClosed();
-        this.setBalance(getBalance().subtract(this.creditLimit.subtract(this.getBalance()).multiply(this.interestRate).divide(BigDecimal.valueOf(12))));
+        BigDecimal interests = this.creditLimit.subtract(this.getBalance()).multiply(this.interestRate).divide(BigDecimal.valueOf(12));
+        this.setBalance(getBalance().subtract(interests));
+        Bank.getInstance().collectInterest(interests);
         return this.getBalance();
+    }
+
+    @Override
+    public void applyPeriod() {
+        applyInterest();
     }
 }
