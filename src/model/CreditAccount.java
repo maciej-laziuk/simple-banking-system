@@ -3,6 +3,7 @@ package model;
 import service.InterestBearing;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 public class CreditAccount extends Account implements InterestBearing {
     private BigDecimal creditLimit;
@@ -23,7 +24,7 @@ public class CreditAccount extends Account implements InterestBearing {
 
     public BigDecimal applyInterest() {
         checkAccountNotClosed();
-        BigDecimal interests = this.creditLimit.subtract(this.getBalance()).multiply(this.interestRate).divide(BigDecimal.valueOf(12));
+        BigDecimal interests = this.creditLimit.subtract(this.getBalance()).multiply(this.interestRate).divide(BigDecimal.valueOf(12), 2, RoundingMode.HALF_UP);
         this.setBalance(getBalance().subtract(interests));
         Bank.getInstance().collectInterest(interests);
         return this.getBalance();
