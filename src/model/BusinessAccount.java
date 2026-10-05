@@ -1,8 +1,10 @@
 package model;
 
+import service.InterestBearing;
+
 import java.math.BigDecimal;
 
-public class BusinessAccount extends Account {
+public class BusinessAccount extends Account implements InterestBearing {
     private BigDecimal monthlyFee;
 
     public BusinessAccount(Customer customer, BigDecimal depositLimit, BigDecimal withdrawLimit, BigDecimal transferLimit, BigDecimal monthlyFee) {
@@ -18,6 +20,13 @@ public class BusinessAccount extends Account {
     public BigDecimal applyMonthlyFee() {
         checkAccountNotClosed();
         setBalance(this.getBalance().subtract(this.monthlyFee));
+        Bank.getInstance().collectFee(monthlyFee);
         return this.getBalance();
+    }
+
+
+    @Override
+    public void applyPeriod() {
+        applyMonthlyFee();
     }
 }
