@@ -1,8 +1,11 @@
 package model;
 
-import java.math.BigDecimal;
+import service.InterestBearing;
 
-public class SavingsAccount extends Account {
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+
+public class SavingsAccount extends Account implements InterestBearing {
     private BigDecimal interestRate;
 
     public SavingsAccount(Customer customer, BigDecimal depositLimit, BigDecimal withdrawLimit, BigDecimal transferLimit, BigDecimal interestRate) {
@@ -17,7 +20,14 @@ public class SavingsAccount extends Account {
 
     public BigDecimal applyInterest() {
         checkAccountNotClosed();
-        this.setBalance(this.getBalance().add(this.interestRate.multiply(this.getBalance()).divide(BigDecimal.valueOf(12))));
+        BigDecimal interests = this.interestRate.multiply(this.getBalance()).divide(BigDecimal.valueOf(12), 2, RoundingMode.HALF_UP);
+        this.setBalance(this.getBalance().add(interests));
+        Bank.getInstance().deductInterest(interests);
         return this.getBalance();
+    }
+
+    @Override
+    public void applyPeriod() {
+        applyInterest();
     }
 }

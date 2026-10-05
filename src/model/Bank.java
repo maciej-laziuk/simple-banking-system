@@ -30,7 +30,7 @@ public class Bank {
         if (amount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new InvalidAmountException("Error: the amount must be higher than 0.");
         }
-        return this.bankBalance = bankBalance.add(amount);
+        return this.bankBalance = this.bankBalance.add(amount);
     }
 
 
@@ -51,6 +51,16 @@ public class Bank {
         if (amount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new InvalidAmountException("Error: the amount must be higher than 0.");
         }
-        return this.bankBalance = bankBalance.add(amount);
+        return this.bankBalance = this.bankBalance.add(amount);
+    }
+
+    public BigDecimal deductInterest(BigDecimal amount){
+        if (amount == null) {
+            throw new IllegalArgumentException("Error: the amount cannot be equal to null.");
+        }
+        if (amount.compareTo(BigDecimal.ZERO) < 0){
+            throw new InvalidAmountException("Error: the amount can't be lower than 0.");
+        }
+        return this.bankBalance = this.bankBalance.subtract(amount);
     }
 }
