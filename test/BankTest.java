@@ -109,5 +109,21 @@ public class BankTest {
         assertEquals(0, fee.compareTo(new BigDecimal("40.5")));
     }
 
+    @Test
+    void deductInterestNullThrowsException() {
+        assertThrows(IllegalArgumentException.class, () -> bank.deductInterest(null));
+    }
 
+    @Test
+    void deductInterestMinusThrowsException() {
+        assertThrows(InvalidAmountException.class, () -> bank.deductInterest(new BigDecimal("-0.1")));
+    }
+
+    @Test
+    void deductInterestHappyPath() {
+        bank.collectTransferFee(new BigDecimal("10"));
+        bank.deductInterest(new BigDecimal("5.5"));
+
+        assertEquals(0, bank.getBankBalance().compareTo(new BigDecimal("4.5")));
+    }
 }
