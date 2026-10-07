@@ -21,9 +21,16 @@ public class BankTest {
     }
 
     @Test
-    void collectTransferFeeHappyPath() {
-        BigDecimal result = bank.collectTransferFee(new BigDecimal("2.50"));
-        assertEquals(0, result.compareTo(new BigDecimal("2.50")));
+    void collectTransferFeeHappyPathInitialBankBalanceZero() {
+        bank.collectTransferFee(new BigDecimal("2.50"));
+        assertEquals(0, bank.getBankBalance().compareTo(new BigDecimal("2.50")));
+    }
+
+    @Test
+    void collectTransferFeeHappyPathInitialBankBalanceNotZero() {
+        bank.collectTransferFee(new BigDecimal("5"));
+        BigDecimal collectedFee = bank.collectTransferFee(new BigDecimal("2.50"));
+        assertEquals(0, collectedFee.compareTo(new BigDecimal("7.50")));
     }
 
     @Test
@@ -41,23 +48,23 @@ public class BankTest {
     }
 
     @Test
-    void collectTransferFreeMinusValue() {
+    void collectTransferFeeMinusValueThrowsException() {
         assertThrows(InvalidAmountException.class, () -> bank.collectTransferFee(new BigDecimal("-1")));
     }
 
     @Test
-    void collectTransferFreeZero() {
+    void collectTransferFeeZeroThrowsException() {
         assertThrows(InvalidAmountException.class, () -> bank.collectTransferFee(new BigDecimal("0")));
     }
 
 
     @Test
-    void collectInterestNull() {
+    void collectInterestNullThrowsException() {
         assertThrows(IllegalArgumentException.class, () -> bank.collectInterest(null));
     }
 
     @Test
-    void collectInterestMinusAmount() {
+    void collectInterestMinusAmountThrowsException() {
         assertThrows(InvalidAmountException.class, () -> bank.collectInterest(new BigDecimal("-1")));
     }
 
@@ -70,8 +77,37 @@ public class BankTest {
     @Test
     void collectInterestHappyPath() {
 
-        BigDecimal interests = bank.collectInterest(new BigDecimal("50"));
-        assertEquals(0, bank.getBankBalance().compareTo(interests));
+        bank.collectInterest(new BigDecimal("50"));
+        assertEquals(0, bank.getBankBalance().compareTo(new BigDecimal("50")));
     }
+
+    @Test
+    void collectFeeNullThrowsException() {
+        assertThrows(IllegalArgumentException.class, () -> bank.collectFee(null));
+    }
+
+    @Test
+    void collectFeeZeroValueThrowsException() {
+        assertThrows(InvalidAmountException.class, () -> bank.collectFee(BigDecimal.ZERO));
+    }
+
+    @Test
+    void collectFeeMinusValueThrowsException() {
+        assertThrows(InvalidAmountException.class, () -> bank.collectFee(new BigDecimal("-1")));
+    }
+
+    @Test
+    void collectFeeHappyPathInitialBankBalanceZero() {
+        bank.collectFee(new BigDecimal("20"));
+        assertEquals(0, bank.getBankBalance().compareTo(new BigDecimal("20")));
+    }
+
+    @Test
+    void collectFeeHappyPathInitialBankBalanceNotZero() {
+        bank.collectFee(new BigDecimal("20"));
+        BigDecimal fee = bank.collectFee(new BigDecimal("20.5"));
+        assertEquals(0, fee.compareTo(new BigDecimal("40.5")));
+    }
+
 
 }
