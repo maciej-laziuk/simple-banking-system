@@ -82,6 +82,13 @@ public class BankTest {
     }
 
     @Test
+    void collectInterestHappyPathBankBalanceNotZero() {
+        bank.collectFee(new BigDecimal("50"));
+        bank.collectInterest(new BigDecimal("50"));
+        assertEquals(0, bank.getBankBalance().compareTo(new BigDecimal("100")));
+    }
+
+    @Test
     void collectFeeNullThrowsException() {
         assertThrows(IllegalArgumentException.class, () -> bank.collectFee(null));
     }
@@ -125,5 +132,20 @@ public class BankTest {
         bank.deductInterest(new BigDecimal("5.5"));
 
         assertEquals(0, bank.getBankBalance().compareTo(new BigDecimal("4.5")));
+    }
+
+    @Test
+    void deductInterestHappyPathZero() {
+        bank.collectTransferFee(new BigDecimal("10"));
+        bank.deductInterest(BigDecimal.ZERO);
+
+        assertEquals(0, bank.getBankBalance().compareTo(new BigDecimal("10")));
+    }
+
+    @Test
+    void deductInterestResultingInNegativeBalance() {
+        bank.deductInterest(new BigDecimal("0.1"));
+
+        assertEquals(0, bank.getBankBalance().compareTo(new BigDecimal("-0.1")));
     }
 }
