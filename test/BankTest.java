@@ -145,7 +145,6 @@ public class BankTest {
     @Test
     void deductInterestResultingInNegativeBalance() {
         bank.deductInterest(new BigDecimal("0.1"));
-
         assertEquals(0, bank.getBankBalance().compareTo(new BigDecimal("-0.1")));
     }
 }
