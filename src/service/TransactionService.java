@@ -19,17 +19,16 @@ public class TransactionService {
         boolean sameCustomer = accountsBelongToSameCustomer(source, target);
         BigDecimal convertedAmount = convertAmount(amount, source.getCurrency(), target.getCurrency());
         target.validateDeposit(convertedAmount);
-        BigDecimal convertedBankFee = convertAmount(bankFee, Currency.PLN, source.getCurrency());
 
         if (source.getTransferLimit().compareTo(amount) < 0) {
             throw new TransferLimitException("Error: transfer limit is lower than the transfer amount");
         }
-
         if (sameCustomer) {
             source.validateWithdraw(amount);
             source.withdraw(amount);
             target.deposit(convertedAmount);
         } else {
+            BigDecimal convertedBankFee = convertAmount(bankFee, Currency.PLN, source.getCurrency());
             source.validateWithdraw(amount.add(convertedBankFee));
             source.withdraw(amount);
             source.withdraw(convertedBankFee);
