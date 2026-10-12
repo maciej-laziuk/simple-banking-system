@@ -9,6 +9,7 @@ import service.TimeSimulator;
 
 import java.lang.reflect.Field;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -18,6 +19,8 @@ public class TimeSimulatorTest {
     private Bank bank;
     private CreditAccount creditAccount;
     private Account checkingAccount;
+    private Account savingsAccount;
+    private Account businessAccount;
     private TimeSimulator timeSimulator;
     private List<Account> accounts;
 
@@ -30,6 +33,8 @@ public class TimeSimulatorTest {
         creditAccount = new CreditAccount((new Customer("Janusz", "Kowalski", "test@wp.pl", "testLogin", "testPassword")), new BigDecimal("500"), new BigDecimal("5000"), new BigDecimal("500"), new BigDecimal("20000"), new BigDecimal("0.05"));
         creditAccount.withdraw(new BigDecimal("5000"));
         checkingAccount = AccountFactory.createCheckingAccount((new Customer("Janusz", "Kowalski", "test@wp.pl", "testLogin", "testPassword")), new BigDecimal("5000"));
+        savingsAccount = AccountFactory.createSavingsAccount(new Customer("John", "Savingsman", "savingsman@gmail.com", "savingsman", "test1234"), new BigDecimal("0.05"));
+        businessAccount = AccountFactory.createBusinessAccount(new Customer("John", "Businessman", "businessman@gmail.com", "businessman", "test1234"), new BigDecimal("500"), new BigDecimal("500"), new BigDecimal("300"), new BigDecimal("5"));
         accounts = new ArrayList<>();
         accounts.add(creditAccount);
         accounts.add(checkingAccount);
@@ -40,7 +45,6 @@ public class TimeSimulatorTest {
     public void advanceByOneMonthAppliesInterest() {
         BigDecimal expectedInterests = new BigDecimal("20.83");
         BigDecimal expectedBalance = creditAccount.getBalance().subtract(expectedInterests);
-
         timeSimulator.advanceByMonths(accounts, 1);
         assertEquals(0, creditAccount.getBalance().compareTo(expectedBalance));
         assertEquals(0, bank.getBankBalance().compareTo(expectedInterests));
@@ -82,5 +86,31 @@ public class TimeSimulatorTest {
         timeSimulator.advanceByMonths(accounts, 4);
         assertEquals(0, creditAccount.getBalance().compareTo(expectedBalance));
         assertEquals(0, bank.getBankBalance().compareTo(expectedTotalInterest));
+    }
+
+    @Test
+    void advanceByOneMonthAppliesToAllThreeInterestBearingTypes() {
+        //savingsAccount
+        savingsAccount.deposit(new BigDecimal("200"));
+        accounts.add(savingsAccount);
+        accounts.add(businessAccount);
+        BigDecimal savingsAccountExpectedInterests = new BigDecimal("0.05").multiply(savingsAccount.getBalance()).divide(BigDecimal.valueOf(12), 2, RoundingMode.HALF_UP);
+        BigDecimal savingsAccountExpectedBalance = savingsAccount.getBalance().add(savingsAccountExpectedInterests);
+
+        //creditAccount
+        BigDecimal creditAccountExpectedInterests = new BigDecimal("20.83");
+        BigDecimal creditAccountExpectedBalance = creditAccount.getBalance().subtract(creditAccountExpectedInterests);
+
+        //businessAccount
+        businessAccount.deposit(new BigDecimal("200"));
+        BigDecimal businessAccountExpectedMonthlyFee = new BigDecimal("5").multiply(new BigDecimal("1"));
+        BigDecimal businessAccountExpectedBalance = businessAccount.getBalance().subtract(businessAccountExpectedMonthlyFee);
+
+        timeSimulator.advanceByMonths(accounts, 1);
+
+        assertEquals(0, savingsAccount.getBalance().compareTo(savingsAccountExpectedBalance));
+        assertEquals(0, creditAccount.getBalance().compareTo(creditAccountExpectedBalance));
+        assertEquals(0, businessAccount.getBalance().compareTo(businessAccountExpectedBalance));
+        assertEquals(0, bank.getBankBalance().compareTo(businessAccountExpectedMonthlyFee.add(creditAccountExpectedInterests.subtract(savingsAccountExpectedInterests))));
     }
 }
