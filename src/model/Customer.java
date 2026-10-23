@@ -1,5 +1,7 @@
 package model;
 
+import model.exceptions.BankingException;
+
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -18,6 +20,13 @@ public class Customer extends Person {
 
     public List<Account> getAccounts() {
         return accounts;
+    }
+
+    void addAccount(Account account) {
+        if (account == null) {
+            throw new IllegalArgumentException("The account object is null");
+        }
+        accounts.add(account);
     }
 
     public Map<Currency, BigDecimal> getBalances() {

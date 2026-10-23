@@ -20,6 +20,9 @@ public abstract class Account {
     private Currency currency;
 
     public Account(Customer customer, BigDecimal depositLimit, BigDecimal withdrawLimit, BigDecimal transferLimit) {
+        if (customer == null) {
+            throw new IllegalArgumentException("The customer object is null");
+        }
         if (depositLimit == null || withdrawLimit == null || transferLimit == null) {
             throw new IllegalArgumentException("Błąd: Limit nie mogą byc nullem.");
         }
@@ -41,6 +44,7 @@ public abstract class Account {
         this.transactionHistory = new ArrayList<Transaction>();
         this.createdAt = LocalDateTime.now();
         this.currency = Currency.PLN;
+        this.customer.addAccount(this);
     }
 
     public Account(Customer customer) {

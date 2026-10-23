@@ -39,6 +39,11 @@ public class ConsoleApp {
     public void run() {
         this.login();
         while (running) {
+            Customer loggedCustomer = authService.getLoggedInCustomer();
+
+            if (loggedCustomer == null) {
+                throw new UserNotLoggedInException("Error: You're not logged in.");
+            }
             System.out.println("\n=== BANK CLI ===");
             System.out.println("1. Check the balance of your accounts");
             System.out.println("2. Wpłać pieniądze");
@@ -50,18 +55,14 @@ public class ConsoleApp {
 
             switch (choice) {
                 case "1":
-                    Customer loggedCustomer = authService.getLoggedInCustomer();
-                    Map<Currency, BigDecimal> balances = loggedCustomer.getBalances();
 
-                    if (loggedCustomer == null) {
-                        throw new UserNotLoggedInException("Error: You're not logged in.");
-                    }
+                    Map<Currency, BigDecimal> balances = loggedCustomer.getBalances();
                     if (balances.isEmpty()) {
-                        // czy zrobic tutaj wywolanie exception'a???
                         System.out.println("You don't have any accounts");
-                    }
-                    for (Map.Entry<Currency, BigDecimal> entry : balances.entrySet()) {
-                        System.out.println(entry.getKey() + ": " + entry.getValue());
+                    } else {
+                        for (Map.Entry<Currency, BigDecimal> entry : balances.entrySet()) {
+                            System.out.println(entry.getKey() + ": " + entry.getValue());
+                        }
                     }
 
                     break;
