@@ -1,7 +1,10 @@
 package model;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 public class Customer extends Person {
 
@@ -15,5 +18,15 @@ public class Customer extends Person {
 
     public List<Account> getAccounts() {
         return accounts;
+    }
+
+    public Map<Currency, BigDecimal> getBalances() {
+        EnumMap<Currency, BigDecimal> balances = new EnumMap<>(Currency.class);
+        for (Account account : accounts) {
+            if (account.getBalance() != null) {
+                balances.merge(account.getCurrency(), account.getBalance(), BigDecimal::add);
+            }
+        }
+        return balances;
     }
 }
