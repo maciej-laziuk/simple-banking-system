@@ -11,16 +11,15 @@ import java.util.Scanner;
 public class ConsoleApp {
 
     private final AuthService authService;
-    Scanner scanner = new Scanner(System.in);
-    boolean running = true;
-    boolean runningLogin = true;
+    private final Scanner scanner = new Scanner(System.in);
+    private boolean running = true;
 
     public ConsoleApp(AuthService authService) {
         this.authService = authService;
     }
 
-
     private void login() {
+        boolean runningLogin = true;
         while (runningLogin) {
             try {
                 System.out.println("Type in your login: ");
@@ -45,17 +44,16 @@ public class ConsoleApp {
                 throw new UserNotLoggedInException("Error: You're not logged in.");
             }
             System.out.println("\n=== BANK CLI ===");
+            System.out.println("Choose an option.");
             System.out.println("1. Check the balance of your accounts");
-            System.out.println("2. Wpłać pieniądze");
-            System.out.println("3. Wypłać pieniądze");
-            System.out.println("4. Zakończ");
-            System.out.print("Wybierz opcję: ");
-
+            System.out.println("2. Make a deposit");
+            System.out.println("3. Make a withdrawal");
+            System.out.println("4. Exit");
+            System.out.println("5. Log out");
             String choice = scanner.nextLine();
 
             switch (choice) {
                 case "1":
-
                     Map<Currency, BigDecimal> balances = loggedCustomer.getBalances();
                     if (balances.isEmpty()) {
                         System.out.println("You don't have any accounts");
@@ -64,7 +62,6 @@ public class ConsoleApp {
                             System.out.println(entry.getKey() + ": " + entry.getValue());
                         }
                     }
-
                     break;
 
                 case "2":
@@ -76,16 +73,18 @@ public class ConsoleApp {
                     break;
 
                 case "4":
-
+                    authService.logOut();
+                    running = false;
                     break;
+
+                case "5":
+                    authService.logOut();
+                    this.login();
+                    break;
+
+                default:
+                    System.out.println("Your choice isn't valid. The menu will be displayed once again.");
             }
-
-
-            if (choice.equals("exit")) {
-                running = false;
-            }
-
-
         }
         System.out.println("The program has been terminated");
         scanner.close();
