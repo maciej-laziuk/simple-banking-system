@@ -1,3 +1,4 @@
+import model.Account;
 import model.Currency;
 import model.Customer;
 import model.exceptions.BankingException;
@@ -5,6 +6,7 @@ import service.AuthService;
 import model.exceptions.UserNotLoggedInException;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
 
@@ -46,7 +48,7 @@ public class ConsoleApp {
             System.out.println("\n=== BANK CLI ===");
             System.out.println("Choose an option.");
             System.out.println("1. Check the balance of your accounts");
-            System.out.println("2. Make a deposit");
+            System.out.println("2. Display all your accounts");
             System.out.println("3. Make a withdrawal");
             System.out.println("4. Exit");
             System.out.println("5. Log out");
@@ -65,7 +67,15 @@ public class ConsoleApp {
                     break;
 
                 case "2":
-
+                    //authService.getLoggedInCustomer().getAccounts();
+                   List<Account> accounts= authService.getLoggedInCustomer().getAccounts();
+                    if (accounts.isEmpty()) {
+                        System.out.println("You don't have any accounts");
+                    } else {
+                        for (Account account : accounts) {
+                            System.out.println(account);
+                        }
+                    }
                     break;
 
                 case "3":

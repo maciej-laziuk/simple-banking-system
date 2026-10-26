@@ -34,7 +34,6 @@ public abstract class Account {
             number.append(random.nextInt(10));
         }
         this.iban = number.toString();
-        // this.iban nie wiem do konca jka to zrobic
         this.balance = new BigDecimal(0);
         this.customer = customer;
         this.status = Status.ACTIVE;
@@ -213,5 +212,14 @@ public abstract class Account {
         if (this.getStatus() == Status.CLOSED) {
             throw new AccountStatusException("Error: this account is closed.");
         }
+    }
+
+    @Override
+    public String toString() {
+        return "Account:" +
+                "iban='" + iban + '\'' +
+                ", balance=" + balance +
+                ", account type=" + this.getClass().getSimpleName() +
+                ", currency=" + currency;
     }
 }
