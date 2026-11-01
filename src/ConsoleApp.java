@@ -3,7 +3,6 @@ import model.Currency;
 import model.Customer;
 import model.exceptions.BankingException;
 import model.exceptions.UserNotLoggedInException;
-import service.AccountFactory;
 import service.AuthService;
 
 import java.math.BigDecimal;
@@ -20,14 +19,6 @@ public class ConsoleApp {
     public ConsoleApp(AuthService authService) {
         this.authService = authService;
     }
-
-//  1. Check the balance of your accounts
-//  2. wyświetl rachunki jakie masz
-//      -> wybierz rachunek
-//      -> wplac pieniądze
-//      -> wyplac pieniadze
-//  3. Zakończ
-
 
     private void login() {
         boolean runningLogin = true;
@@ -58,31 +49,25 @@ public class ConsoleApp {
             System.out.println("Choose an option.");
             System.out.println("1. Check the balance of your accounts");
             System.out.println("2. Display all your accounts");
-            System.out.println("3. Make a withdrawal");
-            System.out.println("4. Exit");
-            System.out.println("5. Log out");
+            System.out.println("3. Exit");
+            System.out.println("4. Log out");
             String choice = scanner.nextLine();
 
             switch (choice) {
                 case "1":
-
                     checkBalanceAllAccounts(loggedCustomer);
                     break;
 
                 case "2":
-                    displayAllAccounts(loggedCustomer, choice);
+                    displayAllAccounts(loggedCustomer);
                     break;
 
                 case "3":
-
-                    break;
-
-                case "4":
                     authService.logOut();
                     running = false;
                     break;
 
-                case "5":
+                case "4":
                     authService.logOut();
                     this.login();
                     break;
@@ -106,56 +91,60 @@ public class ConsoleApp {
         }
     }
 
-    void displayAllAccounts(Customer loggedCustomer, String optionNumber) {
-        switch (optionNumber) {
-            case "2":
-                //authService.getLoggedInCustomer().getAccounts();
-                List<Account> accounts = loggedCustomer.getAccounts();
-                if (accounts.isEmpty()) {
-                    System.out.println("You don't have any accounts");
+    void displayAllAccounts(Customer loggedCustomer) {
+        boolean displayAllAccountsRunning = true;
+        List<Account> accounts = loggedCustomer.getAccounts();
+        if (accounts.isEmpty()) {
+            System.out.println("You don't have any accounts");
+        } else {
+            while (displayAllAccountsRunning) {
+                for (int i = 0; i < accounts.size(); i++) {
+                    System.out.println((i + 1) + ": " + accounts.get(i));
+                }
+
+                System.out.println("Choose your account or type in 0 to come back to the main menu.");
+                int accountChoice = Integer.parseInt(scanner.nextLine());
+
+                if (accountChoice == 0) {
+                    displayAllAccountsRunning = false;
                 } else {
-                    for (int i = 0; i < accounts.size(); i++) {
-                        System.out.println((i + 1) + ": " + accounts.get(i));
-                    }
-                    System.out.println("Choose your account");
-                    int accountChoice = Integer.parseInt(scanner.nextLine());
                     accountMenu(accounts.get(accountChoice - 1));
                 }
-                break;
-
-            case "0":
-                return;
-
-            default:
-//                System.out.println("Invalid option.");
+            }
         }
     }
 
     void accountMenu(Account account) {
-        System.out.println("\n=== Chosen Account " + account + " ===");
-        System.out.println("1. Make a deposit.");
-        System.out.println("2. Make a withdrawal.");
-        System.out.println("0. Return to the main menu.");
+        boolean accountMenuRunning = true;
+        while (accountMenuRunning) {
+            System.out.println("\n=== Chosen Account " + account + " ===");
+            System.out.println("1. Make a deposit.");
+            System.out.println("2. Make a withdrawal.");
+            System.out.println("0. Return to accounts list.");
 
-        String choice = scanner.nextLine();
-        switch (choice) {
-            case "1":
-                System.out.println("Type in the amount:");
-                String depositValue = scanner.nextLine();
-                account.deposit(new BigDecimal(depositValue));
-                System.out.println("Successfully deposited " + depositValue + " " + account.getCurrency() + ".");
-                break;
+            String choice = scanner.nextLine();
+            switch (choice) {
+                case "1":
+                    System.out.println("Type in the amount:");
+                    String depositValue = scanner.nextLine();
+                    account.deposit(new BigDecimal(depositValue));
+                    System.out.println("Successfully deposited " + depositValue + " " + account.getCurrency() + ".");
+                    break;
 
-            case "2":
-                System.out.println("Type in the amount:");
-                String withdrawalValue = scanner.nextLine();
-                account.withdraw(new BigDecimal(withdrawalValue));
-                System.out.println("Successfully withdrawn " + withdrawalValue + " " + account.getCurrency() + ".");
-                break;
+                case "2":
+                    System.out.println("Type in the amount:");
+                    String withdrawalValue = scanner.nextLine();
+                    account.withdraw(new BigDecimal(withdrawalValue));
+                    System.out.println("Successfully withdrawn " + withdrawalValue + " " + account.getCurrency() + ".");
+                    break;
 
-            case "0":
-                return;
+                case "0":
+                    accountMenuRunning = false;
+                    break;
 
+                default:
+                    System.out.println("Your choice isn't valid. The menu will be displayed once again.");
+            }
         }
     }
 }
