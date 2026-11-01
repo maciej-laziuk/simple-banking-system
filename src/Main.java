@@ -15,7 +15,7 @@ public class Main {
         TransactionService transactionService = new TransactionService();
         CustomerRepository customerRepository = new CustomerRepository();
 
-        Customer customerMaciej = new Customer("Maciej", "Kowalski", "test@buziaczek.pl", "user89", "TestPassword");
+        Customer customerMaciej = new Customer("Maciej", "Kowalski", "test@buziaczek.pl", "user89", "test");
         Account businessAccMaciej = AccountFactory.createBusinessAccount(customerMaciej, new BigDecimal("500"), new BigDecimal("500"), new BigDecimal("500"), new BigDecimal("10"));
         Account checkingAccMaciej = AccountFactory.createCheckingAccount(customerMaciej, new BigDecimal("2500"));
         Account foreignAccMaciej = AccountFactory.createForeignAccount(customerMaciej, Currency.USD);

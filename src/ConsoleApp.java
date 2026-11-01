@@ -2,8 +2,9 @@ import model.Account;
 import model.Currency;
 import model.Customer;
 import model.exceptions.BankingException;
-import service.AuthService;
 import model.exceptions.UserNotLoggedInException;
+import service.AccountFactory;
+import service.AuthService;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -19,6 +20,14 @@ public class ConsoleApp {
     public ConsoleApp(AuthService authService) {
         this.authService = authService;
     }
+
+//  1. Check the balance of your accounts
+//  2. wyświetl rachunki jakie masz
+//      -> wybierz rachunek
+//      -> wplac pieniądze
+//      -> wyplac pieniadze
+//  3. Zakończ
+
 
     private void login() {
         boolean runningLogin = true;
@@ -56,26 +65,12 @@ public class ConsoleApp {
 
             switch (choice) {
                 case "1":
-                    Map<Currency, BigDecimal> balances = loggedCustomer.getBalances();
-                    if (balances.isEmpty()) {
-                        System.out.println("You don't have any accounts");
-                    } else {
-                        for (Map.Entry<Currency, BigDecimal> entry : balances.entrySet()) {
-                            System.out.println(entry.getKey() + ": " + entry.getValue());
-                        }
-                    }
+
+                    checkBalanceAllAccounts(loggedCustomer);
                     break;
 
                 case "2":
-                    //authService.getLoggedInCustomer().getAccounts();
-                   List<Account> accounts= authService.getLoggedInCustomer().getAccounts();
-                    if (accounts.isEmpty()) {
-                        System.out.println("You don't have any accounts");
-                    } else {
-                        for (Account account : accounts) {
-                            System.out.println(account);
-                        }
-                    }
+                    displayAllAccounts(loggedCustomer, choice);
                     break;
 
                 case "3":
@@ -98,5 +93,69 @@ public class ConsoleApp {
         }
         System.out.println("The program has been terminated");
         scanner.close();
+    }
+
+    void checkBalanceAllAccounts(Customer loggedCustomer) {
+        Map<Currency, BigDecimal> balances = loggedCustomer.getBalances();
+        if (balances.isEmpty()) {
+            System.out.println("You don't have any accounts");
+        } else {
+            for (Map.Entry<Currency, BigDecimal> entry : balances.entrySet()) {
+                System.out.println(entry.getKey() + ": " + entry.getValue());
+            }
+        }
+    }
+
+    void displayAllAccounts(Customer loggedCustomer, String optionNumber) {
+        switch (optionNumber) {
+            case "2":
+                //authService.getLoggedInCustomer().getAccounts();
+                List<Account> accounts = loggedCustomer.getAccounts();
+                if (accounts.isEmpty()) {
+                    System.out.println("You don't have any accounts");
+                } else {
+                    for (int i = 0; i < accounts.size(); i++) {
+                        System.out.println((i + 1) + ": " + accounts.get(i));
+                    }
+                    System.out.println("Choose your account");
+                    int accountChoice = Integer.parseInt(scanner.nextLine());
+                    accountMenu(accounts.get(accountChoice - 1));
+                }
+                break;
+
+            case "0":
+                return;
+
+            default:
+//                System.out.println("Invalid option.");
+        }
+    }
+
+    void accountMenu(Account account) {
+        System.out.println("\n=== Chosen Account " + account + " ===");
+        System.out.println("1. Make a deposit.");
+        System.out.println("2. Make a withdrawal.");
+        System.out.println("0. Return to the main menu.");
+
+        String choice = scanner.nextLine();
+        switch (choice) {
+            case "1":
+                System.out.println("Type in the amount:");
+                String depositValue = scanner.nextLine();
+                account.deposit(new BigDecimal(depositValue));
+                System.out.println("Successfully deposited " + depositValue + " " + account.getCurrency() + ".");
+                break;
+
+            case "2":
+                System.out.println("Type in the amount:");
+                String withdrawalValue = scanner.nextLine();
+                account.withdraw(new BigDecimal(withdrawalValue));
+                System.out.println("Successfully withdrawn " + withdrawalValue + " " + account.getCurrency() + ".");
+                break;
+
+            case "0":
+                return;
+
+        }
     }
 }
