@@ -107,8 +107,10 @@ public class ConsoleApp {
 
                 if (accountChoice == 0) {
                     displayAllAccountsRunning = false;
-                } else {
+                } else if (accountChoice >= 1 && accountChoice <= accounts.size()) {
                     accountMenu(accounts.get(accountChoice - 1));
+                } else {
+                    System.out.println("Choose the correct option.\n");
                 }
             }
         }
@@ -127,15 +129,27 @@ public class ConsoleApp {
                 case "1":
                     System.out.println("Type in the amount:");
                     String depositValue = scanner.nextLine();
-                    account.deposit(new BigDecimal(depositValue));
-                    System.out.println("Successfully deposited " + depositValue + " " + account.getCurrency() + ".");
+                    try {
+                        account.deposit(new BigDecimal(depositValue));
+                        System.out.println("Successfully deposited " + depositValue + " " + account.getCurrency() + ".");
+                    } catch (BankingException e) {
+                        System.out.println(e.getMessage());
+                    } catch (NumberFormatException e) {
+                        System.out.println("Please enter a valid amount.");
+                    }
                     break;
 
                 case "2":
                     System.out.println("Type in the amount:");
                     String withdrawalValue = scanner.nextLine();
-                    account.withdraw(new BigDecimal(withdrawalValue));
-                    System.out.println("Successfully withdrawn " + withdrawalValue + " " + account.getCurrency() + ".");
+                    try {
+                        account.withdraw(new BigDecimal(withdrawalValue));
+                        System.out.println("Successfully withdrawn " + withdrawalValue + " " + account.getCurrency() + ".");
+                    } catch (BankingException e) {
+                        System.out.println(e.getMessage());
+                    } catch (NumberFormatException e) {
+                        System.out.println("Please enter a valid amount.");
+                    }
                     break;
 
                 case "0":
