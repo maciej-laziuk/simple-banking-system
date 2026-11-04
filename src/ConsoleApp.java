@@ -73,7 +73,7 @@ public class ConsoleApp {
                     break;
 
                 default:
-                    System.out.println("Your choice isn't valid. The menu will be displayed once again.");
+                    System.out.println("Your choice isn't valid. The menu will be displayed once again.\n");
             }
         }
         System.out.println("The program has been terminated");
@@ -103,7 +103,13 @@ public class ConsoleApp {
                 }
 
                 System.out.println("Choose your account or type in 0 to come back to the main menu.");
-                int accountChoice = Integer.parseInt(scanner.nextLine());
+                int accountChoice;
+                try {
+                    accountChoice = Integer.parseInt(scanner.nextLine());
+                } catch (NumberFormatException e) {
+                    System.out.println("Please enter a valid option.\n");
+                    continue;
+                }
 
                 if (accountChoice == 0) {
                     displayAllAccountsRunning = false;
@@ -135,7 +141,7 @@ public class ConsoleApp {
                     } catch (BankingException e) {
                         System.out.println(e.getMessage());
                     } catch (NumberFormatException e) {
-                        System.out.println("Please enter a valid amount.");
+                        System.out.println("Please enter a valid amount.\n");
                     }
                     break;
 
@@ -148,7 +154,7 @@ public class ConsoleApp {
                     } catch (BankingException e) {
                         System.out.println(e.getMessage());
                     } catch (NumberFormatException e) {
-                        System.out.println("Please enter a valid amount.");
+                        System.out.println("Please enter a valid amount.\n");
                     }
                     break;
 
@@ -157,7 +163,7 @@ public class ConsoleApp {
                     break;
 
                 default:
-                    System.out.println("Your choice isn't valid. The menu will be displayed once again.");
+                    System.out.println("Your choice isn't valid. The menu will be displayed once again.\n");
             }
         }
     }
