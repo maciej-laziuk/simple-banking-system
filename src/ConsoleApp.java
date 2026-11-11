@@ -4,6 +4,8 @@ import model.Customer;
 import model.exceptions.BankingException;
 import model.exceptions.UserNotLoggedInException;
 import service.AuthService;
+import service.TransactionService;
+import service.CustomerRepository;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -13,11 +15,15 @@ import java.util.Scanner;
 public class ConsoleApp {
 
     private final AuthService authService;
+    private final TransactionService transactionService;
+    private final CustomerRepository customerRepository;
     private final Scanner scanner = new Scanner(System.in);
     private boolean running = true;
 
-    public ConsoleApp(AuthService authService) {
+    public ConsoleApp(AuthService authService, TransactionService transactionService, CustomerRepository customerRepository) {
         this.authService = authService;
+        this.transactionService = transactionService;
+        this.customerRepository = customerRepository;
     }
 
     private void login() {

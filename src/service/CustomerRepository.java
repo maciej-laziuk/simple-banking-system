@@ -1,5 +1,6 @@
 package service;
 
+import model.Account;
 import model.Customer;
 
 import java.util.ArrayList;
@@ -23,6 +24,20 @@ public class CustomerRepository {
             if (customersList.get(i).getLogin().equals(login)) {
                 foundCustomer = customersList.get(i);
                 return Optional.of(foundCustomer);
+            }
+        }
+        return Optional.empty();
+    }
+
+    public Optional<Account> findByIban(String iban) {
+        for (int i = 0; i < customersList.size(); i++) {
+            List<Account> accountsList = customersList.get(i).getAccounts();
+
+            for (int k = 0; k < accountsList.size(); k++) {
+                Account retrievedAccount = accountsList.get(k);
+                if (retrievedAccount.getIban().equals(iban)) {
+                    return Optional.of(retrievedAccount);
+                }
             }
         }
         return Optional.empty();

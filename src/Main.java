@@ -19,22 +19,25 @@ public class Main {
         Account businessAccMaciej = AccountFactory.createBusinessAccount(customerMaciej, new BigDecimal("500"), new BigDecimal("500"), new BigDecimal("500"), new BigDecimal("10"));
         Account checkingAccMaciej = AccountFactory.createCheckingAccount(customerMaciej, new BigDecimal("2500"));
         Account foreignAccMaciej = AccountFactory.createForeignAccount(customerMaciej, Currency.USD);
+        customerRepository.addCustomer(customerMaciej);
+
+        Customer customerJanusz = new Customer("Janusz", "Kowalski", "test@testmail.pl", "januszKowalski", "testPassword");
+        Account checkingJanusz = AccountFactory.createCheckingAccount(customerJanusz, new BigDecimal("2500"));
+        customerRepository.addCustomer(customerJanusz);
 
         foreignAccMaciej.deposit(new BigDecimal("500"));
         businessAccMaciej.deposit(new BigDecimal("200"));
         checkingAccMaciej.deposit(new BigDecimal("200"));
-        customerRepository.addCustomer(customerMaciej);
         businessAccMaciej.deposit(new BigDecimal("300"));
 
-        Account janAccountChecking = AccountFactory.createCheckingAccount(new Customer("Janusz", "Kowalski", "test@testmail.pl", "januszKowalski", "testPassword"), new BigDecimal("2500"));
-        janAccountChecking.deposit(new BigDecimal("100"));
-        janAccountChecking.withdraw(new BigDecimal("200"));
-//        transactionService.transfer(janAccountChecking, businessAcc, new BigDecimal("100"));
-        System.out.println(janAccountChecking.getBalance());
+        checkingJanusz.deposit(new BigDecimal("100"));
+        checkingJanusz.withdraw(new BigDecimal("200"));
+        System.out.println(checkingJanusz.getBalance());
+        System.out.println();
 
         AuthService authService = new AuthService(customerRepository);
 
-        ConsoleApp consoleApp = new ConsoleApp(authService);
+        ConsoleApp consoleApp = new ConsoleApp(authService, transactionService, customerRepository);
         consoleApp.run();
     }
 }
