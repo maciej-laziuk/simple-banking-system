@@ -5,6 +5,7 @@ import model.Bank;
 import model.Currency;
 import model.ExchangeRates;
 import model.exceptions.InvalidAmountException;
+import model.exceptions.SameAccountTransferException;
 import model.exceptions.TransferLimitException;
 
 import java.math.BigDecimal;
@@ -80,6 +81,9 @@ public class TransactionService {
     private void validateTransfer(Account source, Account target, BigDecimal amount) {
         if (source == null || target == null || amount == null) {
             throw new IllegalArgumentException("Error: source/target/transfer amount cannot be null");
+        }
+        if (source.getIban().equals(target.getIban())) {
+            throw new SameAccountTransferException("Error: the source and target accounts are the same");
         }
         if (amount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new InvalidAmountException("Error: transfer amount must be higher than 0;");

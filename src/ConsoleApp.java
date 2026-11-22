@@ -169,13 +169,18 @@ public class ConsoleApp {
                 case "3":
                     System.out.println("Type in the IBAN number of the target account:");
                     String ibanNumber = scanner.nextLine();
-                    Optional<Account> targetAccount = customerRepository.findByIban(ibanNumber);
+                    Optional<Account> optionalTargetAccount = customerRepository.findByIban(ibanNumber);
                     try {
-                        if (targetAccount.isPresent()) {
-                            System.out.println("Type in the amount:");
-                            String transferValue = scanner.nextLine();
-                            transactionService.transfer(account, targetAccount.get(), new BigDecimal(transferValue));
-                            System.out.println("The transfer has been completed successfully.");
+                        if (optionalTargetAccount.isPresent()) {
+                            Account targetAccount = optionalTargetAccount.get();
+                            if (targetAccount.getIban().equals(account.getIban())) {
+                                System.out.println("The source and target accounts are the same.");
+                            } else {
+                                System.out.println("Type in the amount:");
+                                String transferValue = scanner.nextLine();
+                                transactionService.transfer(account, targetAccount, new BigDecimal(transferValue));
+                                System.out.println("The transfer has been completed successfully.");
+                            }
                         } else {
                             System.out.println("The account can't be found.");
                         }
