@@ -24,6 +24,7 @@ public class Main {
         Customer customerJanusz = new Customer("Janusz", "Kowalski", "test@testmail.pl", "januszKowalski", "testPassword");
         Account checkingJanusz = AccountFactory.createCheckingAccount(customerJanusz, new BigDecimal("2500"));
         customerRepository.addCustomer(customerJanusz);
+        System.out.println("Printing checkingJanusz iban number for the testing purposes " + checkingJanusz.getIban());
 
         foreignAccMaciej.deposit(new BigDecimal("500"));
         businessAccMaciej.deposit(new BigDecimal("200"));

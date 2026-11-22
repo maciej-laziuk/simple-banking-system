@@ -10,6 +10,7 @@ import service.CustomerRepository;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Scanner;
 
 public class ConsoleApp {
@@ -134,6 +135,7 @@ public class ConsoleApp {
             System.out.println("\n=== Chosen Account " + account + " ===");
             System.out.println("1. Make a deposit.");
             System.out.println("2. Make a withdrawal.");
+            System.out.println("3. Make a transfer.");
             System.out.println("0. Return to accounts list.");
 
             String choice = scanner.nextLine();
@@ -161,6 +163,26 @@ public class ConsoleApp {
                         System.out.println(e.getMessage());
                     } catch (NumberFormatException e) {
                         System.out.println("Please enter a valid amount.\n");
+                    }
+                    break;
+
+                case "3":
+                    System.out.println("Type in the IBAN number of the target account:");
+                    String ibanNumber = scanner.nextLine();
+                    Optional<Account> targetAccount = customerRepository.findByIban(ibanNumber);
+                    try {
+                        if (targetAccount.isPresent()) {
+                            System.out.println("Type in the amount:");
+                            String transferValue = scanner.nextLine();
+                            transactionService.transfer(account, targetAccount.get(), new BigDecimal(transferValue));
+                            System.out.println("The transfer has been completed successfully.");
+                        } else {
+                            System.out.println("The account can't be found.");
+                        }
+                    } catch (NumberFormatException e) {
+                        System.out.println("Please enter a valid amount.\n");
+                    } catch (BankingException e) {
+                        System.out.println(e.getMessage());
                     }
                     break;
 
