@@ -4,6 +4,7 @@ import model.Account;
 import model.Bank;
 import model.Currency;
 import model.ExchangeRates;
+import model.exceptions.InsufficientFundsException;
 import model.exceptions.InvalidAmountException;
 import model.exceptions.SameAccountTransferException;
 import model.exceptions.TransferLimitException;
@@ -30,7 +31,11 @@ public class TransactionService {
             target.deposit(convertedAmount);
         } else {
             BigDecimal convertedBankFee = convertAmount(bankFee, Currency.PLN, source.getCurrency());
-            source.validateWithdraw(amount.add(convertedBankFee));
+            try {
+                source.validateWithdraw(amount.add(convertedBankFee));
+            } catch (InsufficientFundsException e) {
+                throw new InsufficientFundsException("Error: there are not enough funds in the account to cover the transfer and the fee of " + convertedBankFee + " " + source.getCurrency() + ".");
+            }
             source.withdraw(amount);
             source.withdraw(convertedBankFee);
             Bank.getInstance().collectTransferFee(bankFee);
