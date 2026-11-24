@@ -176,6 +176,9 @@ public class ConsoleApp {
                             if (targetAccount.getIban().equals(account.getIban())) {
                                 System.out.println("The source and target accounts are the same.");
                             } else {
+                                if (!targetAccount.getCustomer().equals(account.getCustomer())) {
+                                    System.out.println("A transfer fee of 2.5 PLN will be charged.");
+                                }
                                 System.out.println("Type in the amount:");
                                 String transferValue = scanner.nextLine();
                                 transactionService.transfer(account, targetAccount, new BigDecimal(transferValue));

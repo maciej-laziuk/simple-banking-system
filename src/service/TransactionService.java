@@ -38,6 +38,14 @@ public class TransactionService {
         }
     }
 
+    public BigDecimal calculateTransferFee(Account source, Account target) {
+        if (accountsBelongToSameCustomer(source, target)) {
+            return BigDecimal.ZERO;
+        } else {
+            return convertAmount(bankFee, Currency.PLN, source.getCurrency());
+        }
+    }
+
     private boolean accountsBelongToSameCustomer(Account source, Account target) {
         return source.getCustomer().equals(target.getCustomer());
     }
