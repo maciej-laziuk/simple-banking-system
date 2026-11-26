@@ -167,32 +167,7 @@ public class ConsoleApp {
                     break;
 
                 case "3":
-                    System.out.println("Type in the IBAN number of the target account:");
-                    String ibanNumber = scanner.nextLine();
-                    Optional<Account> optionalTargetAccount = customerRepository.findByIban(ibanNumber);
-                    try {
-                        if (optionalTargetAccount.isPresent()) {
-                            Account targetAccount = optionalTargetAccount.get();
-                            if (targetAccount.getIban().equals(account.getIban())) {
-                                System.out.println("The source and target accounts are the same.");
-                            } else {
-                                BigDecimal calculatedTransferFee = transactionService.calculateTransferFee(account, targetAccount);
-                                if (calculatedTransferFee.compareTo(BigDecimal.ZERO) > 0) {
-                                    System.out.println("A transfer fee of " + calculatedTransferFee + " " + account.getCurrency() + " will be charged.");
-                                }
-                                System.out.println("Type in the amount:");
-                                String transferValue = scanner.nextLine();
-                                transactionService.transfer(account, targetAccount, new BigDecimal(transferValue));
-                                System.out.println("The transfer has been completed successfully.");
-                            }
-                        } else {
-                            System.out.println("The account can't be found.");
-                        }
-                    } catch (NumberFormatException e) {
-                        System.out.println("Please enter a valid amount.\n");
-                    } catch (BankingException e) {
-                        System.out.println(e.getMessage());
-                    }
+                    makeTransfer(account);
                     break;
 
                 case "0":
@@ -202,6 +177,42 @@ public class ConsoleApp {
                 default:
                     System.out.println("Your choice isn't valid. The menu will be displayed once again.\n");
             }
+        }
+    }
+
+    private void makeTransfer(Account account) {
+        System.out.println("Type in the IBAN number of the target account:");
+        String ibanNumber = scanner.nextLine();
+        Optional<Account> optionalTargetAccount = customerRepository.findByIban(ibanNumber);
+
+        if (optionalTargetAccount.isEmpty()) {
+            System.out.println("The account can't be found.");
+            return;
+        }
+
+        Account targetAccount = optionalTargetAccount.get();
+
+        if (targetAccount.getIban().equals(account.getIban())) {
+            System.out.println("The source and target accounts are the same.");
+            return;
+        }
+
+        BigDecimal calculatedTransferFee = transactionService.calculateTransferFee(account, targetAccount);
+
+        if (calculatedTransferFee.compareTo(BigDecimal.ZERO) > 0) {
+            System.out.println("A transfer fee of " + calculatedTransferFee + " " + account.getCurrency() + " will be charged.");
+        }
+
+        System.out.println("Type in the amount:");
+        String transferValue = scanner.nextLine();
+
+        try {
+            transactionService.transfer(account, targetAccount, new BigDecimal(transferValue));
+            System.out.println("The transfer has been completed successfully.");
+        } catch (NumberFormatException e) {
+            System.out.println("Please enter a valid amount.\n");
+        } catch (BankingException e) {
+            System.out.println(e.getMessage());
         }
     }
 }
