@@ -141,29 +141,11 @@ public class ConsoleApp {
             String choice = scanner.nextLine();
             switch (choice) {
                 case "1":
-                    System.out.println("Type in the amount:");
-                    String depositValue = scanner.nextLine();
-                    try {
-                        account.deposit(new BigDecimal(depositValue));
-                        System.out.println("Successfully deposited " + depositValue + " " + account.getCurrency() + ".");
-                    } catch (BankingException e) {
-                        System.out.println(e.getMessage());
-                    } catch (NumberFormatException e) {
-                        System.out.println("Please enter a valid amount.\n");
-                    }
+                    makeDeposit(account);
                     break;
 
                 case "2":
-                    System.out.println("Type in the amount:");
-                    String withdrawalValue = scanner.nextLine();
-                    try {
-                        account.withdraw(new BigDecimal(withdrawalValue));
-                        System.out.println("Successfully withdrawn " + withdrawalValue + " " + account.getCurrency() + ".");
-                    } catch (BankingException e) {
-                        System.out.println(e.getMessage());
-                    } catch (NumberFormatException e) {
-                        System.out.println("Please enter a valid amount.\n");
-                    }
+                    makeWithdrawal(account);
                     break;
 
                 case "3":
@@ -177,6 +159,34 @@ public class ConsoleApp {
                 default:
                     System.out.println("Your choice isn't valid. The menu will be displayed once again.\n");
             }
+        }
+    }
+
+    private void makeDeposit(Account account) {
+        System.out.println("Type in the amount:");
+        String depositValue = scanner.nextLine();
+
+        try {
+            account.deposit(new BigDecimal(depositValue));
+            System.out.println("Successfully deposited " + depositValue + " " + account.getCurrency() + ".");
+        } catch (BankingException e) {
+            System.out.println(e.getMessage());
+        } catch (NumberFormatException e) {
+            System.out.println("Please enter a valid amount.\n");
+        }
+    }
+
+    private void makeWithdrawal(Account account) {
+        System.out.println("Type in the amount:");
+        String withdrawalValue = scanner.nextLine();
+
+        try {
+            account.withdraw(new BigDecimal(withdrawalValue));
+            System.out.println("Successfully withdrawn " + withdrawalValue + " " + account.getCurrency() + ".");
+        } catch (BankingException e) {
+            System.out.println(e.getMessage());
+        } catch (NumberFormatException e) {
+            System.out.println("Please enter a valid amount.\n");
         }
     }
 
@@ -209,10 +219,10 @@ public class ConsoleApp {
         try {
             transactionService.transfer(account, targetAccount, new BigDecimal(transferValue));
             System.out.println("The transfer has been completed successfully.");
-        } catch (NumberFormatException e) {
-            System.out.println("Please enter a valid amount.\n");
         } catch (BankingException e) {
             System.out.println(e.getMessage());
+        } catch (NumberFormatException e) {
+            System.out.println("Please enter a valid amount.\n");
         }
     }
 }
