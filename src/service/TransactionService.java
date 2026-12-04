@@ -30,14 +30,14 @@ public class TransactionService {
             source.withdraw(amount);
             target.deposit(convertedAmount);
         } else {
-            BigDecimal convertedBankFee = convertAmount(bankFee, Currency.PLN, source.getCurrency());
+            BigDecimal calculatedTransferFee = calculateTransferFee(source, target);
             try {
-                source.validateWithdraw(amount.add(convertedBankFee));
+                source.validateWithdraw(amount.add(calculatedTransferFee));
             } catch (InsufficientFundsException e) {
-                throw new InsufficientFundsException("Error: there are not enough funds in the account to cover the transfer and the fee of " + convertedBankFee + " " + source.getCurrency() + ".");
+                throw new InsufficientFundsException("Error: there are not enough funds in the account to cover the transfer and the fee of " + calculatedTransferFee + " " + source.getCurrency() + ".");
             }
             source.withdraw(amount);
-            source.withdraw(convertedBankFee);
+            source.withdraw(calculatedTransferFee);
             Bank.getInstance().collectTransferFee(bankFee);
             target.deposit(convertedAmount);
         }
