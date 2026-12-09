@@ -32,3 +32,6 @@ bin/
 ### Local notes ###
 CHEATSHEET.md
 TIMESIMULATOR_NOTES.md
+
+### Claude Code ###
+.claude/
